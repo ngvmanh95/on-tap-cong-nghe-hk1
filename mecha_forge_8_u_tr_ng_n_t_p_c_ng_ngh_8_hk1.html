@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MECHA FORGE 8 — Đấu Trường Ôn Tập Công Nghệ 8 HK1</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .forge-bg {
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(249, 115, 22, 0.10), transparent 44%),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    }
+    .glass-card {
+      background: rgba(17, 24, 39, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.17);
+    }
+    .glass-card-hover {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow: 0 12px 30px -10px rgba(245, 158, 11, 0.22);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .anim-shake { animation: shake 0.38s ease-in-out; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.22s ease-out; }
+    @keyframes bossFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .boss-float { animation: bossFloat 2.4s ease-in-out infinite; }
+    @keyframes bossHit {
+      0% { transform: scale(1); filter: brightness(1); }
+      25% { transform: scale(0.92) translateX(6px); filter: brightness(2.2) saturate(2); }
+      60% { transform: scale(1.03) translateX(-5px); filter: brightness(1.4); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .anim-boss-hit { animation: bossHit 0.42s ease-out; }
+    .option-btn { transition: all 0.15s ease; }
+    .option-btn:not(:disabled):hover {
+      border-color: rgba(245, 158, 11, 0.75);
+      background: rgba(30, 41, 59, 0.95);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #cert-printable, #cert-printable * { visibility: visible; }
+      #cert-printable {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="forge-bg antialiased selection:bg-amber-500/30 selection:text-amber-100">
+
+  <!-- TOP HEADER -->
+  <header id="app-header" class="hidden sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <button id="btn-logo-home" type="button" class="flex items-center gap-2 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition">
+          <i data-lucide="cog" class="w-5 h-5 text-slate-950"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-amber-300 to-orange-300 bg-clip-text text-transparent">MECHA FORGE 8</div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">Công nghệ 8 • Cơ khí HK1</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <div id="hdr-student" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-medium text-slate-200">
+          <i data-lucide="hard-hat" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="hdr-name">Học sinh</span>
+          <span class="text-slate-500">•</span>
+          <span id="hdr-class" class="text-amber-300 font-semibold">8A1</span>
+        </div>
+
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold" title="Tổng điểm kinh nghiệm">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          <span id="hdr-xp">0</span>
+          <span class="hidden sm:inline">XP</span>
+        </div>
+
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold" title="Tiến độ hoàn thành đề cương">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i>
+          <span id="hdr-mastery">0%</span>
+        </div>
+
+        <button id="btn-sound-toggle" type="button" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-amber-300 transition" title="Bật/Tắt âm thanh">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btn-switch-user" type="button" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-amber-300 transition" title="Đổi học sinh">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-5 sm:py-7">
+
+    <!-- VIEW 1: LOGIN -->
+    <section id="view-login" class="min-h-[82vh] flex items-center justify-center">
+      <div class="w-full max-w-lg glass-card rounded-3xl p-6 sm:p-8 shadow-2xl shadow-amber-950/30 anim-pop">
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center shadow-xl shadow-amber-500/30 mb-4">
+            <i data-lucide="wrench" class="w-9 h-9 text-slate-950"></i>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wide uppercase mb-2">
+            Công Nghệ 8 • Kiểm Tra Cuối Kỳ 1
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">MECHA FORGE 8</h1>
+          <p class="text-sm text-slate-300 mt-1.5 max-w-sm">
+            Chinh phục trọn bộ <strong class="text-amber-300">40 câu Trắc nghiệm</strong>, <strong class="text-cyan-300">4 câu Tự luận</strong> và hạ gục <strong class="text-rose-300">5 Boss Cơ Khí</strong> để làm chủ đề cương!
+          </p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Họ và tên học sinh *</label>
+            <input id="input-name" type="text" required maxlength="45" placeholder="Ví dụ: Trần Gia Huy"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30 transition text-sm sm:text-base" />
+          </div>
+          <div>
+            <label for="input-class" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Lớp *</label>
+            <input id="input-class" type="text" required maxlength="15" placeholder="Ví dụ: 8A2"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/30 transition text-sm sm:text-base" />
+          </div>
+          <p id="login-error" class="hidden text-xs text-rose-400 font-medium"></p>
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-base shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <span>Bước Vào Xưởng Cơ Khí</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <div id="saved-profiles-wrap" class="hidden mt-6 pt-5 border-t border-slate-800">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Hồ sơ đã lưu trên máy này</div>
+          <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: HUB / MISSION CONTROL -->
+    <section id="view-hub" class="hidden space-y-6 anim-pop">
+
+      <!-- HERO PROGRESS DASHBOARD -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-4 flex items-center gap-4">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" stroke="rgba(148,163,184,0.18)" stroke-width="9" fill="none" />
+                <circle id="hub-ring-circle" cx="50" cy="50" r="42" stroke="url(#gradRing)" stroke-width="9" fill="none"
+                  stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" style="transition: stroke-dashoffset 0.7s ease;" />
+                <defs>
+                  <linearGradient id="gradRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#10b981" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="hub-mastery-pct" class="text-xl font-black text-white">0%</span>
+                <span class="text-[10px] font-semibold text-amber-300 uppercase">Tiến độ</span>
+              </div>
+            </div>
+            <div>
+              <div id="hub-rank-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold mb-1">
+                Thợ Học Việc
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
+                Chào <span id="hub-student-name" class="text-amber-300">bạn</span>!
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                Hoàn thành <strong id="hub-mastered-count" class="text-emerald-300">0</strong>/44 mục • Hạ <strong id="hub-boss-count" class="text-rose-300">0</strong>/5 Boss.
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-3 gap-2.5">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+              <div class="text-xs text-slate-400 font-medium">Câu hay sai</div>
+              <div id="hub-wrong-count" class="text-xl sm:text-2xl font-black text-rose-400 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500">cần xử lý</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+              <div class="text-xs text-slate-400 font-medium">Combo kỷ lục</div>
+              <div id="hub-best-streak" class="text-xl sm:text-2xl font-black text-amber-400 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500">đúng liên tiếp</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+              <div class="text-xs text-slate-400 font-medium">Tổng XP</div>
+              <div id="hub-total-xp" class="text-xl sm:text-2xl font-black text-cyan-300 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500">điểm thưởng</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 flex flex-col gap-2">
+            <button id="btn-open-cert" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/40 text-amber-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+              <span>Chứng Nhận 100%</span>
+            </button>
+            <button id="btn-open-matrix" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="grid-3x3" class="w-4 h-4 text-amber-400"></i>
+              <span>Bản Đồ 44 Mục</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 QUICK PLAY MODES -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+            Chế Độ Đấu Trường
+          </h3>
+          <span class="text-xs text-slate-400">Tự động xáo trộn câu hỏi &amp; đáp án mỗi lượt</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+
+          <!-- BOSS RAID -->
+          <button id="mode-boss-raid" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3 border-rose-500/40 bg-gradient-to-br from-rose-950/45 via-slate-900/90 to-orange-950/35">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/25 text-rose-300 flex items-center justify-center shrink-0 border border-rose-400/30">
+                <i data-lucide="swords" class="w-5 h-5"></i>
+              </div>
+              <span id="badge-boss-mode" class="px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 text-[11px] font-extrabold border border-rose-400/30">0/5 Boss</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base flex items-center gap-1.5">
+                <span>Đấu Boss Cơ Khí</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500 text-white uppercase font-black">HOT</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">So tài 4 Boss Chặng &amp; Siêu Trùm TITAN FORGE! Đúng tung đòn chí mạng rút máu Boss, sai mất tim.</p>
+            </div>
+          </button>
+
+          <!-- FULL 40 MCQ -->
+          <button id="mode-full-40" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3 border-amber-500/40 bg-gradient-to-br from-amber-950/35 via-slate-900/90 to-slate-900">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center shrink-0 border border-amber-400/30">
+                <i data-lucide="book-open-check" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[11px] font-extrabold">Full 40 câu</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Chế Độ Full Trắc Nghiệm</div>
+              <p class="text-xs text-slate-300 mt-1">Chạy liền mạch trọn bộ cả 40 câu Trắc nghiệm xáo trộn ngẫu nhiên, kèm Vòng Gỡ Điểm cuối lượt.</p>
+            </div>
+          </button>
+
+          <!-- ESSAY LAB -->
+          <button id="mode-essay-lab" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3 border-cyan-500/35 bg-gradient-to-br from-cyan-950/35 via-slate-900/90 to-slate-900">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/25 text-cyan-300 flex items-center justify-center shrink-0 border border-cyan-400/30">
+                <i data-lucide="pen-tool" class="w-5 h-5"></i>
+              </div>
+              <span id="badge-essay-mode" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-[11px] font-extrabold">0/4 câu</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Xưởng Tự Luận (4 Câu)</div>
+              <p class="text-xs text-slate-300 mt-1">Luyện 4 câu Tự luận trọng tâm kèm gợi ý tư duy mở, khung tự viết bài và đối chiếu đáp án chuẩn.</p>
+            </div>
+          </button>
+
+          <!-- AUTO 100% -->
+          <button id="mode-auto-mastery" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                <i data-lucide="target" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">15 câu/lượt</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Chinh Phục 100%</div>
+              <p class="text-xs text-slate-400 mt-1">Tự động gom các câu còn lại (ưu tiên câu hay sai), làm vòng lặp gỡ điểm cho đến khi đạt 100%.</p>
+            </div>
+          </button>
+
+          <!-- WRONG DRILL -->
+          <button id="mode-wrong-drill" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-300 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <span id="badge-wrong-mode" class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[11px] font-bold">0 câu</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Diệt Câu Sai</div>
+              <p class="text-xs text-slate-400 mt-1">Ôn tập trung đúng các câu từng chọn nhầm. Trả lời đúng lại 2 lần liên tiếp để xóa sổ câu sai!</p>
+            </div>
+          </button>
+
+          <!-- MOCK EXAM -->
+          <button id="mode-mock-exam" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">15 phút • 10đ</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Thi Thử Cuối Kỳ 1</div>
+              <p class="text-xs text-slate-400 mt-1">20 câu Trắc nghiệm + 2 câu Tự luận ngẫu nhiên trong 15 phút, chấm điểm thang 10 chuẩn.</p>
+            </div>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- 4 UNLOCKED STAGES + ESSAY STAGE -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-emerald-400"></i>
+            5 Chặng Kiến Thức (Mở Khóa Toàn Bộ)
+          </h3>
+          <button id="btn-reset-progress" type="button" class="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Đặt lại tiến độ</span>
+          </button>
+        </div>
+        <div id="stages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: GAMEPLAY ARENA (MCQ & BOSS & EXAM) -->
+    <section id="view-game" class="hidden max-w-3xl mx-auto space-y-4 anim-pop">
+
+      <!-- STICKY TIMER BAR FOR EXAM / SPEED -->
+      <div id="sticky-timer-bar" class="hidden sticky top-14 z-30 rounded-2xl bg-slate-950/95 border border-rose-500/40 px-4 py-2 flex items-center justify-between gap-3 shadow-lg">
+        <span id="sticky-timer-label" class="text-xs font-bold text-slate-300">Thời gian làm bài còn lại</span>
+        <div class="flex items-center gap-1.5 text-rose-300 font-black text-sm tabular-nums">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span id="sticky-timer-val">15:00</span>
+        </div>
+      </div>
+
+      <!-- BOSS BATTLE BANNER -->
+      <div id="boss-arena-panel" class="hidden glass-card rounded-3xl p-4 sm:p-5 border-rose-500/45 bg-gradient-to-r from-slate-900/95 via-rose-950/35 to-orange-950/40 shadow-xl shadow-rose-950/30">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <div class="sm:col-span-4 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="boss-player-name" class="text-amber-300 truncate">Người chơi</span>
+              <span id="boss-hearts-label" class="text-rose-300">5/5 Tim</span>
+            </div>
+            <div id="boss-player-hearts" class="flex items-center gap-1 text-lg"></div>
+            <div id="boss-combat-log" class="text-xs font-extrabold text-amber-300 min-h-[18px]">Sẵn sàng tung đòn!</div>
+          </div>
+
+          <div class="hidden sm:flex sm:col-span-2 flex-col items-center justify-center">
+            <div class="w-10 h-10 rounded-full bg-rose-500/20 border border-rose-400/50 flex items-center justify-center font-black text-rose-300 text-sm">VS</div>
+          </div>
+
+          <div class="sm:col-span-6 flex items-center gap-3.5">
+            <div id="boss-avatar-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/80 border-2 border-rose-500/50 flex items-center justify-center shrink-0 boss-float shadow-lg shadow-rose-500/20"></div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div id="boss-name-label" class="font-black text-sm sm:text-base text-rose-200 truncate">BOSS</div>
+                <span id="boss-hp-text" class="text-xs font-black text-rose-300 tabular-nums shrink-0">100/100 HP</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <div id="boss-quote" class="text-[11px] italic text-slate-300 truncate">“Ngươi đủ sức vượt qua xưởng thép của ta không?”</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game HUD -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-exit-game" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Thoát</span>
+            </button>
+            <div>
+              <div id="game-mode-title" class="text-xs sm:text-sm font-bold text-amber-300">Chinh Phục 100%</div>
+              <div id="game-q-counter" class="text-[11px] text-slate-400">Câu 1 / 15</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div id="game-combo-pill" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+              <span id="game-combo-text">Combo 0</span>
+            </div>
+            <div id="game-round-xp" class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">
+              +0 XP
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="game-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="powerups-bar" class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="pu-5050" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="scissors" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <span>50/50</span>
+              <span id="pu-5050-cnt" class="px-1.5 py-0.2 rounded bg-slate-900 text-indigo-300 text-[11px]">2</span>
+            </button>
+            <button id="pu-hint" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-amber-600/30 border border-slate-700 hover:border-amber-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Gợi ý tư duy</span>
+              <span id="pu-hint-cnt" class="px-1.5 py-0.2 rounded bg-slate-900 text-amber-300 text-[11px]">3</span>
+            </button>
+            <button id="pu-shield" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Khiên Bảo Vệ</span>
+              <span id="pu-shield-cnt" class="px-1.5 py-0.2 rounded bg-slate-900 text-emerald-300 text-[11px]">1</span>
+            </button>
+          </div>
+          <span id="q-mastery-tag" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Câu mới</span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <span id="q-origin-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-bold text-amber-300">
+            Phần I • Câu 1
+          </span>
+          <span id="q-retry-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            Vòng Gỡ Điểm
+          </span>
+        </div>
+
+        <h2 id="q-text" class="text-base sm:text-lg font-bold text-white leading-relaxed"></h2>
+
+        <div id="hint-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3.5 text-sm text-amber-200 flex items-start gap-2.5">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <div>
+            <span class="font-bold text-amber-300">Gợi ý tư duy: </span>
+            <span id="hint-text"></span>
+          </div>
+        </div>
+
+        <div id="mcq-options-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Feedback Box -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 space-y-2.5 anim-pop">
+          <div class="flex items-center justify-between gap-2">
+            <div id="feedback-title" class="font-extrabold text-base flex items-center gap-2"></div>
+            <span id="feedback-xp" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <p id="feedback-desc" class="text-sm text-slate-200 leading-relaxed"></p>
+          <div id="feedback-requeue-note" class="hidden text-xs font-semibold text-rose-300 flex items-center gap-1.5">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+            <span>Câu này đã được đưa vào Vòng Gỡ Điểm cuối lượt để bạn làm lại!</span>
+          </div>
+          <div class="pt-1 flex justify-end">
+            <button id="btn-next-q" type="button" class="px-5 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-amber-100 font-extrabold text-sm flex items-center gap-1.5 transition">
+              <span id="btn-next-label">Câu tiếp theo</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-slate-500 hidden sm:block">
+        Mẹo: Nhấn phím <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">4</kbd> hoặc <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">A</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">D</kbd> để chọn nhanh, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Enter</kbd> để sang câu tiếp.
+      </div>
+    </section>
+
+    <!-- VIEW 4: ESSAY WORKSHOP (4 SELF-PRACTICE ESSAYS) -->
+    <section id="view-essay" class="hidden max-w-4xl mx-auto space-y-4 anim-pop">
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-exit-essay" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Về Bảng Điều Khiển</span>
+          </button>
+          <div>
+            <div class="font-extrabold text-cyan-300 text-sm sm:text-base">Xưởng Tự Luận Công Nghệ 8</div>
+            <div class="text-xs text-slate-400">Tự suy luận, viết nháp rồi đối chiếu đáp án chuẩn của đề cương</div>
+          </div>
+        </div>
+        <div id="essay-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <div id="essay-card" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="essay-topic-badge" class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 text-xs font-bold">Câu 1</span>
+          <span id="essay-done-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">✓ Đã hoàn thành</span>
+        </div>
+
+        <h2 id="essay-question" class="text-base sm:text-lg font-bold text-white leading-relaxed"></h2>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-essay-hint" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+            <span>Gợi ý tư duy (Không lộ đáp án)</span>
+          </button>
+          <button id="btn-essay-reveal" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="eye" class="w-4 h-4 text-cyan-400"></i>
+            <span>Đối chiếu đáp án chuẩn</span>
+          </button>
+        </div>
+
+        <div id="essay-hint-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 text-sm text-amber-200 leading-relaxed">
+          <div class="font-bold text-amber-300 mb-1 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Định hướng tư duy:</span>
+          </div>
+          <p id="essay-hint-text"></p>
+        </div>
+
+        <div>
+          <label for="essay-draft" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Bài làm nháp của bạn (tự lưu trên máy)</label>
+          <textarea id="essay-draft" rows="5" placeholder="Viết các ý chính trả lời câu hỏi này trước khi mở đáp án chuẩn..."
+            class="w-full p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-slate-100 placeholder-slate-500 text-sm leading-relaxed focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/25 transition"></textarea>
+        </div>
+
+        <div id="essay-rubric-box" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-4 space-y-2.5 anim-pop">
+          <div class="font-extrabold text-emerald-300 text-sm flex items-center gap-1.5">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span>Đáp án chuẩn theo đề cương:</span>
+          </div>
+          <ul id="essay-rubric-list" class="space-y-2 text-sm text-slate-200 leading-relaxed list-disc pl-5"></ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-essay-mark-done" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm flex items-center gap-1.5 shadow transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span id="btn-essay-done-text">Đánh dấu đã nắm vững (+30 XP)</span>
+          </button>
+          <button id="btn-essay-next" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center gap-1.5 transition">
+            <span>Câu tự luận tiếp</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RESULT / EXAM REPORT -->
+    <section id="view-result" class="hidden max-w-3xl mx-auto space-y-5 anim-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+          <i data-lucide="trophy" class="w-9 h-9"></i>
+        </div>
+        <div>
+          <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-white">Hoàn Thành Lượt Chơi!</h2>
+          <p id="res-subtitle" class="text-sm text-slate-300 mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div id="res-stat1-label" class="text-xs text-slate-400">Chính xác</div>
+            <div id="res-stat1-val" class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5">0%</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Đúng / Tổng</div>
+            <div id="res-stat2-val" class="text-xl sm:text-2xl font-black text-white mt-0.5">0/0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Combo cao nhất</div>
+            <div id="res-stat3-val" class="text-xl sm:text-2xl font-black text-amber-400 mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Tiến độ toàn đề</div>
+            <div id="res-stat4-val" class="text-xl sm:text-2xl font-black text-cyan-300 mt-0.5">0%</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button id="btn-res-retry-wrong" type="button" class="hidden px-5 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-rose-500/25 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span id="btn-res-retry-text">Gỡ Điểm Câu Sai Ngay</span>
+          </button>
+          <button id="btn-res-rematch-boss" type="button" class="hidden px-5 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-rose-500/25 transition">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+            <span>Tái Đấu Boss Ngay</span>
+          </button>
+          <button id="btn-res-continue" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm flex items-center gap-2 shadow-lg shadow-amber-500/25 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Luyện Tiếp Câu Còn Lại</span>
+          </button>
+          <button id="btn-res-hub" type="button" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center gap-2 transition">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span>Về Bảng Điều Khiển</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exam Essay Bonus Box (shown only in Mock Exam mode) -->
+      <div id="res-exam-essays" class="hidden glass-card rounded-3xl p-5 space-y-3 border-cyan-500/35">
+        <h3 class="font-extrabold text-cyan-300 text-base flex items-center gap-2">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          Phần II Tự Luận Trong Đề Thi Thử (2 Câu — Đối Chiếu Đáp Án)
+        </h3>
+        <div id="res-exam-essays-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Review list -->
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-white text-base">Chi Tiết Lượt Làm Bài</h3>
+          <span id="res-review-count" class="text-xs text-slate-400"></span>
+        </div>
+        <div id="res-review-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: BOSS SELECTION -->
+  <div id="modal-boss" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-4xl max-h-[90vh] glass-card rounded-3xl flex flex-col overflow-hidden anim-pop border-rose-500/35">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-rose-950/50 to-slate-900">
+        <div>
+          <h3 class="font-black text-white text-lg sm:text-xl flex items-center gap-2">
+            <i data-lucide="swords" class="w-5 h-5 text-rose-400"></i>
+            Đấu Trường Boss Cơ Khí (5 Trùm)
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">Chọn Boss để khiêu chiến! Combo từ 3 trở lên tung đòn chí mạng rút máu cực mạnh, sai mất 1 tim.</p>
+        </div>
+        <button id="btn-close-boss" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="boss-list-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: 44-ITEM MAP -->
+  <div id="modal-matrix" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-4xl max-h-[88vh] glass-card rounded-3xl flex flex-col overflow-hidden anim-pop">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-white text-lg">Bản Đồ 44 Mục Đề Cương (40 TN + 4 TL)</h3>
+          <p class="text-xs text-slate-400">Bấm vào bất kỳ ô nào để làm ngay câu đó!</p>
+        </div>
+        <button id="btn-close-matrix" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-4 sm:px-5 py-2.5 bg-slate-900/70 border-b border-slate-800 flex flex-wrap items-center gap-3 text-xs">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Đã hoàn thành</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> Cần đúng thêm 1 lần</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> Vừa sai (cần diệt)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-700"></span> Chưa làm</span>
+      </div>
+      <div id="matrix-body" class="p-4 sm:p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CERTIFICATE -->
+  <div id="modal-cert" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-2xl glass-card rounded-3xl overflow-hidden anim-pop">
+      <div id="cert-printable" class="p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-amber-950/40 to-slate-900 border-2 border-amber-400/50 rounded-3xl text-center space-y-4 relative">
+        <div class="flex justify-center">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-300 to-orange-600 flex items-center justify-center shadow-xl shadow-amber-500/30">
+            <i data-lucide="award" class="w-9 h-9 text-slate-950"></i>
+          </div>
+        </div>
+        <div class="text-xs font-extrabold uppercase tracking-[0.22em] text-amber-300">Chứng Nhận Ôn Tập Công Nghệ 8 • Học Kỳ 1</div>
+        <h3 id="cert-status-title" class="text-2xl sm:text-3xl font-black text-white">BẢNG THÀNH TÍCH HỌC TẬP</h3>
+        <p class="text-sm text-slate-300">Chứng nhận học sinh</p>
+        <div id="cert-student-name" class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-300 via-white to-cyan-300 bg-clip-text text-transparent">Học sinh</div>
+        <div id="cert-student-class" class="text-sm font-bold text-amber-300">Lớp 8A1</div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-lg mx-auto pt-2">
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Hoàn thành</div>
+            <div id="cert-mastery" class="text-base font-black text-emerald-400">0%</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Boss đã hạ</div>
+            <div id="cert-bosses" class="text-base font-black text-rose-300">0/5</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Tổng XP</div>
+            <div id="cert-xp" class="text-base font-black text-amber-300">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Danh hiệu</div>
+            <div id="cert-rank" class="text-xs font-extrabold text-cyan-300 mt-1">Thợ Học Việc</div>
+          </div>
+        </div>
+
+        <p id="cert-note" class="text-xs text-slate-400 pt-1"></p>
+        <div id="cert-date" class="text-[11px] text-slate-500"></div>
+      </div>
+
+      <div class="p-4 bg-slate-950/90 flex flex-wrap items-center justify-end gap-2">
+        <button id="btn-print-cert" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center gap-1.5 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>In / Lưu PDF</span>
+        </button>
+        <button id="btn-close-cert" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-2xl p-5 space-y-4 anim-pop">
+      <h4 id="confirm-title" class="text-lg font-extrabold text-white">Xác nhận</h4>
+      <p id="confirm-msg" class="text-sm text-slate-300"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">Hủy</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-amber-200 text-sm font-semibold shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // EMBEDDED DATA (40 MCQs + 4 Essays = 44 Items)
+    // =========================================================================
+    const GAME_DATA = {"mcqs": [{"uid": "mcq_1", "num": 1, "type": "mcq", "stage": 1, "question": "Vật liệu cơ khí bao gồm các nguyên vật liệu dùng trong lĩnh vực nào để tạo nên các sản phẩm?", "options": [{"key": "A", "text": "Nông nghiệp"}, {"key": "B", "text": "Cơ khí"}, {"key": "C", "text": "Dệt may"}, {"key": "D", "text": "Xây dựng dân dụng"}], "ans": "B", "hint": "Tên gọi 'vật liệu cơ khí' đã gợi ý trực tiếp lĩnh vực ứng dụng của nó."}, {"uid": "mcq_2", "num": 2, "type": "mcq", "stage": 1, "question": "Vật liệu cơ khí có những tính chất cơ bản nào sau đây?", "options": [{"key": "A", "text": "Tính chất cơ học, tính chất vật lí, tính chất hoá học và tính chất công nghệ"}, {"key": "B", "text": "Tính chất cơ học, tính chất sinh học, tính chất quang học và tính chất nhiệt"}, {"key": "C", "text": "Tính chất vật lí, tính chất hoá học, tính chất từ tính và tính chất điện"}, {"key": "D", "text": "Tính chất cơ học, tính chất thẩm mĩ, tính chất hoá học và tính chất kinh tế"}], "ans": "A", "hint": "Gồm 4 nhóm tính chất chuẩn trong Bài 6: cơ học, vật lí, hoá học và một tính chất liên quan đến khả năng gia công."}, {"uid": "mcq_3", "num": 3, "type": "mcq", "stage": 1, "question": "Căn cứ vào tính chất, vật liệu cơ khí được chia làm hai nhóm chính nào?", "options": [{"key": "A", "text": "Kim loại đen và kim loại màu"}, {"key": "B", "text": "Vật liệu kim loại và vật liệu phi kim loại"}, {"key": "C", "text": "Gang và thép"}, {"key": "D", "text": "Đồng và nhôm"}], "ans": "B", "hint": "Xét 2 nhóm lớn nhất khi phân loại mọi vật liệu trong kỹ thuật cơ khí (có ánh kim / không có ánh kim)."}, {"uid": "mcq_4", "num": 4, "type": "mcq", "stage": 1, "question": "Vật liệu kim loại được chia thành những loại nào?", "options": [{"key": "A", "text": "Kim loại đen và kim loại màu"}, {"key": "B", "text": "Kim loại nặng và kim loại nhẹ"}, {"key": "C", "text": "Kim loại nguyên chất và phi kim"}, {"key": "D", "text": "Gang, thép và hợp kim nhôm"}], "ans": "A", "hint": "Vật liệu kim loại được tách thành nhóm chứa sắt (màu tối) và nhóm còn lại."}, {"uid": "mcq_5", "num": 5, "type": "mcq", "stage": 1, "question": "Thành phần chủ yếu của kim loại đen là gì?", "options": [{"key": "A", "text": "Sắt và đồng"}, {"key": "B", "text": "Sắt và nhôm"}, {"key": "C", "text": "Sắt và carbon"}, {"key": "D", "text": "Đồng và carbon"}], "ans": "C", "hint": "Nhớ lại công thức cấu tạo cơ bản của gang và thép."}, {"uid": "mcq_6", "num": 6, "type": "mcq", "stage": 1, "question": "Dựa vào tỉ lệ carbon, kim loại đen được chia thành hai loại chính là gì?", "options": [{"key": "A", "text": "Gang và inox"}, {"key": "B", "text": "Gang và thép"}, {"key": "C", "text": "Thép carbon và thép hợp kim"}, {"key": "D", "text": "Gang xám và gang trắng"}], "ans": "B", "hint": "Hai hợp kim sắt – carbon quen thuộc nhất trong cơ khí khác nhau ở mốc 2,14% carbon."}, {"uid": "mcq_7", "num": 7, "type": "mcq", "stage": 1, "question": "Gang có tỉ lệ carbon như thế nào?", "options": [{"key": "A", "text": "Tỉ lệ carbon ≤ 2,14%"}, {"key": "B", "text": "Tỉ lệ carbon > 2,14%"}, {"key": "C", "text": "Tỉ lệ carbon = 2,14%"}, {"key": "D", "text": "Không chứa carbon"}], "ans": "B", "hint": "So sánh tỉ lệ carbon của gang và thép quanh mốc 2,14%: loại nào giòn hơn do nhiều carbon hơn?"}, {"uid": "mcq_8", "num": 8, "type": "mcq", "stage": 1, "question": "Thép có tỉ lệ carbon như thế nào?", "options": [{"key": "A", "text": "Tỉ lệ carbon > 2,14%"}, {"key": "B", "text": "Tỉ lệ carbon ≥ 5%"}, {"key": "C", "text": "Tỉ lệ carbon ≤ 2,14%"}, {"key": "D", "text": "Tỉ lệ carbon < 0,02%"}], "ans": "C", "hint": "Thép dẻo hơn gang nên hàm lượng carbon thấp hơn hay cao hơn mốc 2,14%?"}, {"uid": "mcq_9", "num": 9, "type": "mcq", "stage": 1, "question": "Inox còn được gọi là gì?", "options": [{"key": "A", "text": "Gang dẻo"}, {"key": "B", "text": "Thép không gỉ"}, {"key": "C", "text": "Hợp kim nhôm"}, {"key": "D", "text": "Đồng thau"}], "ans": "B", "hint": "Inox rất hay dùng làm muỗng, nĩa, xoong nồi vì đặc tính không bị gỉ sét."}, {"uid": "mcq_10", "num": 10, "type": "mcq", "stage": 1, "question": "Thành phần của inox bao gồm sắt, carbon và các thành phần khác như:", "options": [{"key": "A", "text": "Chromium, nickel, manganese"}, {"key": "B", "text": "Đồng, kẽm, chì"}, {"key": "C", "text": "Nhôm, magie, silic"}, {"key": "D", "text": "Thiếc, bạc, vàng"}], "ans": "A", "hint": "Nhớ các nguyên tố hợp kim tạo lớp màng chống gỉ đặc trưng cho thép không gỉ."}, {"uid": "mcq_11", "num": 11, "type": "mcq", "stage": 1, "question": "Kim loại màu thường được sử dụng dưới dạng nào?", "options": [{"key": "A", "text": "Kim loại nguyên chất hoàn toàn"}, {"key": "B", "text": "Hợp kim"}, {"key": "C", "text": "Quặng thô"}, {"key": "D", "text": "Bột kim loại"}], "ans": "B", "hint": "Kim loại màu nguyên chất thường mềm, nên trong thực tế người ta pha trộn chúng dưới dạng nào để tăng độ bền?"}, {"uid": "mcq_12", "num": 12, "type": "mcq", "stage": 1, "question": "Đặc điểm nào sau đây là của thép (theo Bảng 6.1)?", "options": [{"key": "A", "text": "Màu xám, cứng, giòn, không thể dát mỏng, chịu mài mòn"}, {"key": "B", "text": "Màu trắng sáng, cứng, dẻo, dễ gia công, dễ bị oxi hoá (chuyển sang màu nâu)"}, {"key": "C", "text": "Màu vàng hoặc đỏ, mềm, dễ kéo dài, dễ dát mỏng"}, {"key": "D", "text": "Màu trắng sáng, nhẹ, dễ kéo dài, ít bị oxi hoá"}], "ans": "B", "hint": "Phân biệt thép (dẻo, màu trắng sáng, dễ bị oxi hóa sang màu nâu) với gang (xám, giòn)."}, {"uid": "mcq_13", "num": 13, "type": "mcq", "stage": 1, "question": "Đặc điểm nào sau đây là của gang (theo Bảng 6.1)?", "options": [{"key": "A", "text": "Màu trắng sáng, nhẹ, tính dẫn điện dẫn nhiệt tốt"}, {"key": "B", "text": "Màu xám, cứng, giòn, không thể dát mỏng, chịu mài mòn"}, {"key": "C", "text": "Dẻo, dễ gia công, dễ bị oxi hoá chuyển sang màu nâu"}, {"key": "D", "text": "Mềm, dễ kéo dài, tính chống mài mòn cao"}], "ans": "B", "hint": "Gang có tính đúc tốt, màu xám, rất cứng nhưng giòn và không dát mỏng được."}, {"uid": "mcq_14", "num": 14, "type": "mcq", "stage": 1, "question": "Vật liệu nào sau đây có đặc điểm màu vàng hoặc đỏ, mềm, dễ kéo dài, dễ dát mỏng, tính chống mài mòn cao, tính dẫn điện dẫn nhiệt tốt, ít bị oxi hoá trong môi trường?", "options": [{"key": "A", "text": "Thép"}, {"key": "B", "text": "Gang"}, {"key": "C", "text": "Đồng và hợp kim đồng"}, {"key": "D", "text": "Nhôm và hợp kim nhôm"}], "ans": "C", "hint": "Nghĩ đến kim loại có màu đỏ/vàng quen thuộc dùng làm lõi dây điện và đồ đồng."}, {"uid": "mcq_15", "num": 15, "type": "mcq", "stage": 1, "question": "Vật liệu nào sau đây thường dùng để làm dây dẫn điện, chi tiết máy như vỏ máy công nghiệp, vật gia dụng như khung cửa, tủ?", "options": [{"key": "A", "text": "Gang"}, {"key": "B", "text": "Nhôm và hợp kim nhôm"}, {"key": "C", "text": "Thép"}, {"key": "D", "text": "Đồng"}], "ans": "B", "hint": "Kim loại nhẹ, màu trắng sáng, hay dùng làm khung cửa, tủ và dây dẫn điện cao thế."}, {"uid": "mcq_16", "num": 16, "type": "mcq", "stage": 1, "question": "Vật liệu nào thường dùng làm vỏ máy như vỏ động cơ, vỏ máy công nghiệp, các vật dụng gia đình như nồi cơm?", "options": [{"key": "A", "text": "Gang"}, {"key": "B", "text": "Nhôm"}, {"key": "C", "text": "Đồng"}, {"key": "D", "text": "Inox"}], "ans": "A", "hint": "Loại kim loại đen chịu mài mòn, đúc vỏ động cơ, vỏ máy công nghiệp rất tốt."}, {"uid": "mcq_17", "num": 17, "type": "mcq", "stage": 2, "question": "Dụng cụ gia công cơ khí cầm tay có đặc điểm gì?", "options": [{"key": "A", "text": "Kích thước lớn, cố định trên nền xưởng"}, {"key": "B", "text": "Kích thước nhỏ gọn, dễ cầm nắm"}, {"key": "C", "text": "Chỉ dùng trong nhà máy sản xuất ô tô"}, {"key": "D", "text": "Luôn chạy bằng động cơ điện"}], "ans": "B", "hint": "Chữ 'cầm tay' cho biết kích thước và cách sử dụng của nhóm dụng cụ này."}, {"uid": "mcq_18", "num": 18, "type": "mcq", "stage": 2, "question": "Dụng cụ nào sau đây không nằm trong danh sách ví dụ về dụng cụ gia công cơ khí cầm tay được nêu ở mục I.1?", "options": [{"key": "A", "text": "Dụng cụ lấy dấu, búa, đục, cưa, dũa"}, {"key": "B", "text": "Thước lá, thước cặp"}, {"key": "C", "text": "Máy tiện CNC, máy phay tự động"}, {"key": "D", "text": "Kìm, mũi vạch, mũi đột"}], "ans": "C", "hint": "Tìm thiết bị công nghiệp cỡ lớn vận hành tự động, không phải dụng cụ cầm tay."}, {"uid": "mcq_19", "num": 19, "type": "mcq", "stage": 2, "question": "Thước lá thường được chế tạo bằng vật liệu nào?", "options": [{"key": "A", "text": "Gang xám"}, {"key": "B", "text": "Thép hợp kim"}, {"key": "C", "text": "Đồng nguyên chất"}, {"key": "D", "text": "Nhôm dẻo"}], "ans": "B", "hint": "Thước lá cần mỏng, dẻo dai, ít gỉ và bền để đo chính xác trong xưởng nguội."}, {"uid": "mcq_20", "num": 20, "type": "mcq", "stage": 2, "question": "Thước lá thường có chiều dày và chiều rộng khoảng bao nhiêu?", "options": [{"key": "A", "text": "Chiều dày từ 0,9 đến 1,5 mm, chiều rộng từ 10 đến 25 mm"}, {"key": "B", "text": "Chiều dày từ 2 đến 5 mm, chiều rộng từ 30 đến 50 mm"}, {"key": "C", "text": "Chiều dày từ 0,1 đến 0,5 mm, chiều rộng từ 5 đến 10 mm"}, {"key": "D", "text": "Chiều dày từ 1,5 đến 3 mm, chiều rộng từ 15 đến 30 mm"}], "ans": "A", "hint": "Thước lá mỏng khoảng 1 mm và rộng khoảng 1 đến 2,5 cm."}, {"uid": "mcq_21", "num": 21, "type": "mcq", "stage": 2, "question": "Trên thước lá, các vạch chia cách nhau bao nhiêu?", "options": [{"key": "A", "text": "0,5 mm"}, {"key": "B", "text": "1 mm"}, {"key": "C", "text": "2 mm"}, {"key": "D", "text": "5 mm"}], "ans": "B", "hint": "Khoảng cách nhỏ nhất giữa hai vạch liền kề trên thước lá tiêu chuẩn giống thước kẻ học sinh."}, {"uid": "mcq_22", "num": 22, "type": "mcq", "stage": 2, "question": "Để đo độ dài các chi tiết có kích thước lớn hơn 1 000 mm, người ta thường dùng dụng cụ nào?", "options": [{"key": "A", "text": "Thước cặp"}, {"key": "B", "text": "Thước lá"}, {"key": "C", "text": "Thước cuộn"}, {"key": "D", "text": "Mũi vạch"}], "ans": "C", "hint": "Khi chi tiết dài hơn 1 mét (1 000 mm), dùng loại thước nào có thể kéo dài và cuộn gọn lại?"}, {"uid": "mcq_23", "num": 23, "type": "mcq", "stage": 2, "question": "Thước cặp thường được chế tạo bằng vật liệu gì và có độ chính xác bao nhiêu?", "options": [{"key": "A", "text": "Thép carbon, độ chính xác từ 1 đến 2 mm"}, {"key": "B", "text": "Hợp kim không gỉ, độ chính xác từ 0,1 đến 0,02 mm"}, {"key": "C", "text": "Nhôm hợp kim, độ chính xác từ 0,5 đến 0,1 mm"}, {"key": "D", "text": "Thép gió, độ chính xác từ 0,01 đến 0,005 mm"}], "ans": "B", "hint": "Thước cặp làm bằng vật liệu chống gỉ và đo chính xác đến phần trăm milimét (0,02 mm)."}, {"uid": "mcq_24", "num": 24, "type": "mcq", "stage": 2, "question": "Thước cặp dùng để đo những đại lượng nào sau đây (với kích thước không lớn lắm)?", "options": [{"key": "A", "text": "Đường kính trong, đường kính ngoài và chiều sâu lỗ"}, {"key": "B", "text": "Khối lượng, độ cứng và độ nhám bề mặt"}, {"key": "C", "text": "Nhiệt độ, áp suất và lưu lượng"}, {"key": "D", "text": "Điện trở, hiệu điện thế và cường độ dòng điện"}], "ans": "A", "hint": "Nhớ 3 bộ phận đo trên thước cặp: mỏ đo ngoài, mỏ đo trong và thanh đo độ sâu."}, {"uid": "mcq_25", "num": 25, "type": "mcq", "stage": 2, "question": "Theo Hình 8.4 (Cấu tạo của thước cặp), bộ phận số 5 là gì?", "options": [{"key": "A", "text": "Cán"}, {"key": "B", "text": "Khung động"}, {"key": "C", "text": "Thang chia độ chính"}, {"key": "D", "text": "Mỏ đo ngoài"}], "ans": "C", "hint": "Theo Hình 8.4 SGK Công nghệ 8 KNTT: 1-Cán, 2-Mỏ đo trong, 3-Khung động, 4-Vít hãm, 5-?"}, {"uid": "mcq_26", "num": 26, "type": "mcq", "stage": 3, "question": "Vạch dấu là gì?", "options": [{"key": "A", "text": "Làm nhẵn bề mặt kim loại bằng dũa"}, {"key": "B", "text": "Xác định ranh giới giữa chi tiết cần gia công với phần lượng dư hoặc xác định vị trí tương quan các bề mặt"}, {"key": "C", "text": "Cắt đứt phôi kim loại bằng lưỡi cưa"}, {"key": "D", "text": "Tạo rãnh sâu trên phôi bằng búa và đục"}], "ans": "B", "hint": "Trước khi cưa hoặc đục, người thợ vạch đường lên phôi để làm gì?"}, {"uid": "mcq_27", "num": 27, "type": "mcq", "stage": 3, "question": "Thứ tự các bước cơ bản trong kĩ thuật vạch dấu gồm:", "options": [{"key": "A", "text": "Bôi phấn màu → Chuẩn bị phôi và dụng cụ → Dùng dụng cụ đo và mũi vạch, mũi đột lấy dấu"}, {"key": "B", "text": "Chuẩn bị phôi và dụng cụ cần thiết → Bôi phấn màu lên bề mặt của phôi → Dùng dụng cụ đo và mũi vạch, mũi đột để lấy dấu lên phôi"}, {"key": "C", "text": "Đột dấu → Bôi phấn màu → Vạch đường biên"}, {"key": "D", "text": "Kẹp phôi vào ê tô → Vạch dấu → Bôi phấn màu"}], "ans": "B", "hint": "Sắp xếp logic: Chuẩn bị phôi/dụng cụ → Bôi lớp phấn tạo tương phản → Dùng thước và mũi vạch lấy dấu."}, {"uid": "mcq_28", "num": 28, "type": "mcq", "stage": 3, "question": "Khi vạch dấu, quy tắc an toàn nào sau đây là đúng?", "options": [{"key": "A", "text": "Dùng búa có cán bị nứt để tiết kiệm"}, {"key": "B", "text": "Cầm mũi đột, búa chắc chắn; đánh búa đúng đầu mũi đột"}, {"key": "C", "text": "Không cần cố định vật cần vạch dấu"}, {"key": "D", "text": "Dùng tay gạt mạt kim loại sát lưỡi đột"}], "ans": "B", "hint": "Loại trừ các hành vi mất an toàn (búa nứt, không kẹp phôi, dùng tay gạt mạt sắt)."}, {"uid": "mcq_29", "num": 29, "type": "mcq", "stage": 3, "question": "Khi lắp lưỡi cưa vào khung cưa, các răng của lưỡi cưa phải hướng về phía nào?", "options": [{"key": "A", "text": "Hướng vào phía cán cưa"}, {"key": "B", "text": "Hướng ra khỏi phía cán cưa"}, {"key": "C", "text": "Hướng sang bên trái"}, {"key": "D", "text": "Hướng lên trên"}], "ans": "B", "hint": "Khi đẩy cưa về phía trước để tạo lực cắt, răng cưa cần nghiêng hướng về phía nào?"}, {"uid": "mcq_30", "num": 30, "type": "mcq", "stage": 3, "question": "Khi cưa kim loại bằng cưa tay, thao tác đẩy và kéo cưa diễn ra như thế nào?", "options": [{"key": "A", "text": "Đẩy cưa: ấn lưỡi cưa và đẩy chậm để tạo lực cắt; kéo cưa: rút về nhanh hơn lúc đẩy, tay còn lại không ấn"}, {"key": "B", "text": "Đẩy cưa: kéo nhẹ; kéo cưa: ấn mạnh để cắt"}, {"key": "C", "text": "Cả đẩy và kéo đều ấn thật mạnh như nhau"}, {"key": "D", "text": "Chỉ kéo cưa tạo lực cắt, đẩy cưa chỉ nâng lên"}], "ans": "A", "hint": "Nguyên lý cưa tay: chỉ tạo lực cắt ở chiều ĐẨY, còn chiều KÉO rút về nhẹ và nhanh."}, {"uid": "mcq_31", "num": 31, "type": "mcq", "stage": 3, "question": "Khi cưa gần đứt, người thợ cần làm gì để đảm bảo an toàn?", "options": [{"key": "A", "text": "Tăng tốc độ đẩy cưa thật nhanh"}, {"key": "B", "text": "Đẩy cưa nhẹ hơn và đỡ vật để tránh rơi vào chân"}, {"key": "C", "text": "Dùng tay gạt mạt cưa ngay trên mạch cưa"}, {"key": "D", "text": "Thổi mạnh vào mạch cưa"}], "ans": "B", "hint": "Khi mạch cưa sắp đứt hẳn, phôi dễ gãy bất ngờ và rơi xuống — cần xử lí tay đẩy và tay đỡ ra sao?"}, {"uid": "mcq_32", "num": 32, "type": "mcq", "stage": 3, "question": "Đục kim loại thường được sử dụng khi nào?", "options": [{"key": "A", "text": "Khi cần tạo độ nhẵn bóng gương cho bề mặt nhỏ"}, {"key": "B", "text": "Là bước gia công thô, thường dùng khi lượng dư gia công lớn hơn 0,5 mm"}, {"key": "C", "text": "Khi đo đường kính trong của chi tiết"}, {"key": "D", "text": "Khi vạch đường ranh giới trên phôi"}], "ans": "B", "hint": "Đục là bước gia công thô dùng khi phần kim loại cần bỏ đi còn khá dày (lớn hơn 0,5 mm)."}, {"uid": "mcq_33", "num": 33, "type": "mcq", "stage": 3, "question": "Cấu tạo chung của đục gồm những phần nào?", "options": [{"key": "A", "text": "Cán đục, lưỡi cưa và vít điều chỉnh"}, {"key": "B", "text": "Đầu đục, thân đục và phần lưỡi cắt"}, {"key": "C", "text": "Mỏ đo, khung động và du xích"}, {"key": "D", "text": "Tay cầm, lò xo và mũi vạch"}], "ans": "B", "hint": "Quan sát một chiếc đục kim loại từ trên xuống dưới gồm 3 phần cơ bản."}, {"uid": "mcq_34", "num": 34, "type": "mcq", "stage": 3, "question": "Khi bắt đầu đục, đục thường được nghiêng so với mặt phẳng nằm ngang một góc khoảng bao nhiêu độ?", "options": [{"key": "A", "text": "5° đến 10°"}, {"key": "B", "text": "30° đến 35°"}, {"key": "C", "text": "60° đến 75°"}, {"key": "D", "text": "85° đến 90°"}], "ans": "B", "hint": "Góc nghiêng chuẩn khi bắt đầu đục nằm khoảng một phần ba góc vuông (khoảng 30°–35°)."}, {"uid": "mcq_35", "num": 35, "type": "mcq", "stage": 3, "question": "Dũa kim loại dùng để làm gì?", "options": [{"key": "A", "text": "Làm mòn chi tiết đến kích thước mong muốn hoặc tạo độ nhẵn, phẳng trên các bề mặt nhỏ"}, {"key": "B", "text": "Cắt đứt thanh thép lớn thành nhiều đoạn"}, {"key": "C", "text": "Đo chiều sâu lỗ trụ"}, {"key": "D", "text": "Kẹp giữ phôi cố định"}], "ans": "A", "hint": "Dũa giúp hớt lớp kim loại rất mỏng để đạt kích thước chuẩn và làm phẳng/nhẵn bề mặt."}, {"uid": "mcq_36", "num": 36, "type": "mcq", "stage": 3, "question": "Khi thực hiện thao tác dũa (Hình 8.12b), hai chuyển động cần thực hiện là gì?", "options": [{"key": "A", "text": "Đẩy dũa tạo lực cắt (hai tay ấn xuống giữ dũa thẳng bằng); kéo dũa không cần cắt (kéo nhanh và nhẹ nhàng)"}, {"key": "B", "text": "Đẩy dũa không cần cắt; kéo dũa ấn thật mạnh"}, {"key": "C", "text": "Xoay tròn dũa liên tục trên bề mặt"}, {"key": "D", "text": "Gõ nhẹ đầu dũa xuống bàn nguội"}], "ans": "A", "hint": "Tương tự cưa tay: dũa chỉ cắt khi ĐẨY (giữ thẳng bằng), còn khi KÉO về thì nhẹ nhàng không ấn."}, {"uid": "mcq_37", "num": 37, "type": "mcq", "stage": 3, "question": "Khi dũa, để tránh phoi bắn vào mắt, cần lưu ý điều gì?", "options": [{"key": "A", "text": "Dùng miệng thổi phoi"}, {"key": "B", "text": "Không dùng miệng thổi phoi; sử dụng bảo hộ an toàn lao động"}, {"key": "C", "text": "Đưa mắt sát vào bề mặt phôi để quan sát phoi bay"}, {"key": "D", "text": "Không cần kẹp chặt phôi"}], "ans": "B", "hint": "Nhớ quy tắc bảo vệ mắt trong xưởng cơ khí: không thổi phoi bằng miệng và đeo kính bảo hộ."}, {"uid": "mcq_38", "num": 38, "type": "mcq", "stage": 4, "question": "Theo Bảng 9.1 (dựa theo QĐ Số 34/2020/QĐ-TTg), nghề nào sau đây thuộc lĩnh vực cơ khí?", "options": [{"key": "A", "text": "Kĩ sư cơ khí, Kĩ thuật viên kĩ thuật cơ khí, Thợ cơ khí và sửa chữa máy móc"}, {"key": "B", "text": "Bác sĩ đa khoa, Dược sĩ, Điều dưỡng viên"}, {"key": "C", "text": "Kế toán viên, Kiểm toán viên, Chuyên viên ngân hàng"}, {"key": "D", "text": "Giáo viên mầm non, Biên dịch viên, Hướng dẫn viên du lịch"}], "ans": "A", "hint": "Chọn nhóm 3 nghề liên quan trực tiếp đến thiết kế, chế tạo và sửa chữa máy móc."}, {"uid": "mcq_39", "num": 39, "type": "mcq", "stage": 4, "question": "Công việc nào sau đây là đặc điểm của Kĩ sư cơ khí?", "options": [{"key": "A", "text": "Nghiên cứu, tư vấn, thiết kế và sản xuất trực tiếp máy móc, thiết bị, hệ thống công nghiệp, máy bay, tàu thuỷ; tư vấn, chỉ đạo vận hành, bảo trì và sửa chữa"}, {"key": "B", "text": "Chỉ làm công việc bán linh kiện tại cửa hàng"}, {"key": "C", "text": "Chỉ thực hiện việc sơn vỏ máy móc"}, {"key": "D", "text": "Không tham gia thiết kế hay nghiên cứu sản phẩm"}], "ans": "A", "hint": "Kĩ sư là người có trình độ đại học, phụ trách nghiên cứu, thiết kế và chỉ đạo kĩ thuật."}, {"uid": "mcq_40", "num": 40, "type": "mcq", "stage": 4, "question": "Môi trường làm việc của công nhân ngành cơ khí nói chung có đặc điểm nào?", "options": [{"key": "A", "text": "Luôn mát mẻ, không tiếng ồn và hoàn toàn tĩnh tại"}, {"key": "B", "text": "Khắc nghiệt (như môi trường nóng bức, nhiều tiếng ồn, công việc nặng nhọc...), đòi hỏi tuân thủ tuyệt đối an toàn lao động"}, {"key": "C", "text": "Chỉ làm việc trên máy tính trong phòng điều hoà"}, {"key": "D", "text": "Không cần sức khoẻ hay tính cẩn thận"}], "ans": "B", "hint": "Xưởng cơ khí thường có máy móc lớn, nhiệt độ cao, tiếng ồn và vật nặng — đòi hỏi điều gì hàng đầu?"}], "essays": [{"uid": "essay_1", "num": 1, "type": "essay", "stage": 5, "topic": "Vật liệu cơ khí (Bài 6)", "question": "Hãy nêu sự khác nhau cơ bản về tỉ lệ carbon, đặc điểm và ứng dụng giữa gang và thép theo nội dung Bài 6.", "thinkingPrompt": "Hãy tự lập bảng so sánh 3 tiêu chí: (1) Mốc phần trăm carbon phân biệt gang và thép là bao nhiêu? (2) Về màu sắc, độ dẻo/giòn và khả năng dát mỏng, loại nào dễ gia công hơn? (3) Quan sát quanh nhà và xưởng máy: bộ phận nào cần đúc nặng (vỏ máy), bộ phận nào cần bền dẻo (khóa cửa, chi tiết máy, xây dựng)?", "rubric": ["Tỉ lệ carbon: Gang có tỉ lệ carbon > 2,14%; thép có tỉ lệ carbon ≤ 2,14%.", "Đặc điểm: Gang thường có màu xám, cứng, giòn, không thể dát mỏng, chịu mài mòn. Thép thường có màu trắng sáng, cứng, dẻo, dễ gia công, dễ bị oxi hoá (khi bị oxi hoá sẽ chuyển sang màu nâu).", "Ứng dụng: Gang dùng làm vỏ máy (vỏ động cơ, vỏ máy công nghiệp), các vật dụng gia đình như nồi cơm. Thép dùng làm chi tiết máy, máy công nghiệp, nông nghiệp, trong xây dựng, cầu đường, các vật dụng trong gia đình như khoá cửa, đinh vít."]}, {"uid": "essay_2", "num": 2, "type": "essay", "stage": 5, "topic": "Dụng cụ đo và kiểm tra (Bài 8)", "question": "Nêu công dụng của thước lá và thước cặp. Khi cần đo đường kính trong hoặc chiều sâu của một lỗ nhỏ với độ chính xác cao (khoảng 0,02 mm), em chọn loại thước nào và vì sao?", "thinkingPrompt": "Hãy nghĩ theo 2 bước: (1) Mỗi loại thước đo được những kích thước nào và vạch chia nhỏ nhất khác nhau ra sao? (2) Với lỗ nhỏ cần độ chính xác tới 0,02 mm, bộ phận chuyên dụng nào giúp đo được bên trong lỗ và độ sâu lỗ mà thước phẳng thông thường không thể luồn vào đo chính xác?", "rubric": ["Công dụng: Thước lá dùng để đo độ dài của chi tiết hoặc xác định kích thước của sản phẩm (thường dùng với kích thước vừa, vạch chia cách nhau 1 mm). Thước cặp dùng để đo đường kính trong, đường kính ngoài và chiều sâu lỗ,... với những kích thước không lớn lắm, độ chính xác cao (0,1 đến 0,02 mm).", "Lựa chọn & giải thích: Chọn thước cặp, vì thước cặp chế tạo bằng hợp kim không gỉ có độ chính xác cao (tới 0,02 mm) và có các bộ phận chuyên dụng như mỏ đo trong, thước đo chiều sâu lỗ mà thước lá không đo được chính xác các kích thước này."]}, {"uid": "essay_3", "num": 3, "type": "essay", "stage": 5, "topic": "An toàn và kĩ thuật gia công bằng tay (Bài 8)", "question": "Trình bày các quy tắc an toàn khi cưa kim loại bằng cưa tay và giải thích tại sao khi cưa gần đứt phải đẩy cưa nhẹ hơn và đỡ vật.", "thinkingPrompt": "Hãy hình dung bạn đang đứng trước ê tô cưa một thanh sắt: (1) Trước khi cưa cần trang bị và cố định phôi, lưỡi cưa thế nào? (2) Trong khi cưa cần tránh hành động nguy hiểm nào với mạt cưa? (3) Khi mạch cưa sắp đứt, phần nối còn lại rất mỏng — điều gì sẽ xảy ra nếu bạn vẫn ấn mạnh và không đỡ đầu phôi?", "rubric": ["An toàn khi cưa: Sử dụng bảo hộ an toàn lao động khi cưa; kẹp chặt phôi; lưỡi cưa căng vừa phải, dùng cưa đảm bảo kĩ thuật; khi cưa gần đứt phải đẩy cưa nhẹ hơn và đỡ vật để tránh rơi vào chân; không dùng tay gạt mạt cưa hoặc thổi vào mạch cưa vì mạt cưa dễ bắn vào mắt.", "Giải thích: Khi cưa gần đứt, tiết diện phôi còn lại rất nhỏ nên dễ bị gãy đột ngột, đẩy nhẹ giúp kiểm soát đường cắt tốt hơn và đỡ vật giúp phôi không rơi xuống gây chấn thương chân hoặc làm hư hỏng chi tiết, dụng cụ."]}, {"uid": "essay_4", "num": 4, "type": "essay", "stage": 5, "topic": "Ngành nghề và sự phù hợp bản thân (Bài 9)", "question": "Dựa vào nội dung Bài 9, hãy kể ra ít nhất 4 yêu cầu đối với người lao động trong lĩnh vực cơ khí và tự nhận xét xem bản thân em cần rèn luyện thêm những sở thích, khả năng nào để phù hợp với ngành nghề này.", "thinkingPrompt": "Hãy chia yêu cầu nghề cơ khí thành 4 nhóm để dễ nhớ: (1) Năng lực chuyên môn (dụng cụ, bản vẽ), (2) Phẩm chất & thể chất cá nhân, (3) Kỹ năng làm việc nhóm & chịu áp lực, (4) Ý thức kỷ luật an toàn. Sau đó liên hệ chân thực với điểm mạnh và điểm cần rèn của chính em.", "rubric": ["4 yêu cầu đối với người lao động trong lĩnh vực cơ khí: (1) Biết sử dụng, vận hành các loại dụng cụ, thiết bị; biết đọc bản vẽ, phân tích yêu cầu kĩ thuật. (2) Có sức khoẻ tốt, cẩn thận, kiên trì, yêu thích công việc, đam mê máy móc và kĩ thuật. (3) Có tinh thần hợp tác tốt, khả năng làm việc theo nhóm, chịu được áp lực công việc cao và phản ứng nhanh nhạy để xử lí tình huống. (4) Tuân thủ tuyệt đối an toàn lao động.", "Tự nhận xét: Học sinh nêu trung thực sở thích (ví dụ: thích tìm hiểu đồ dùng cơ khí, gia công sản phẩm) và khả năng hiện có, đồng thời nêu hướng rèn luyện (ví dụ: rèn luyện tính cẩn thận, kiên trì, kĩ năng đọc bản vẽ và thao tác an toàn)."]}]};
+    const ALL_ITEMS = [...GAME_DATA.mcqs, ...GAME_DATA.essays];
+    const ITEM_MAP = {};
+    ALL_ITEMS.forEach(x => { ITEM_MAP[x.uid] = x; });
+
+    const STAGES = [
+      { id: 1, title: "Chặng 1: Vật Liệu Cơ Khí", desc: "Kim loại đen, kim loại màu, gang, thép, inox, đồng & nhôm (16 câu)", icon: "anvil", color: "amber" },
+      { id: 2, title: "Chặng 2: Dụng Cụ Đo & Kiểm Tra", desc: "Dụng cụ cầm tay, thước lá, thước cuộn & cấu tạo thước cặp (9 câu)", icon: "ruler", color: "cyan" },
+      { id: 3, title: "Chặng 3: Gia Công Bằng Tay & An Toàn", desc: "Vạch dấu, cưa, đục, dũa kim loại và quy tắc an toàn (12 câu)", icon: "hammer", color: "orange" },
+      { id: 4, title: "Chặng 4: Ngành Nghề Cơ Khí", desc: "Kĩ sư, kĩ thuật viên, thợ cơ khí & môi trường làm việc (3 câu)", icon: "hard-hat", color: "emerald" },
+      { id: 5, title: "Chặng 5: Xưởng Tự Luận (4 Câu)", desc: "4 câu Tự luận trọng tâm kèm gợi ý tư duy mở & đáp án chuẩn", icon: "pen-tool", color: "indigo", isEssay: true }
+    ];
+
+    function makeMechaSvg(primary, secondary, eye) {
+      return `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,6 70,22 70,58 40,74 10,58 10,22" fill="${primary}" fill-opacity="0.2" stroke="${primary}" stroke-width="2.5"/>
+        <rect x="20" y="24" width="40" height="30" rx="6" fill="#0f172a" stroke="${secondary}" stroke-width="2.5"/>
+        <rect x="26" y="34" width="10" height="6" rx="2" fill="${eye}"/>
+        <rect x="44" y="34" width="10" height="6" rx="2" fill="${eye}"/>
+        <path d="M28 48 H52" stroke="${primary}" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="40" cy="15" r="4" fill="${eye}"/>
+        <path d="M14 40 H20 M60 40 H66" stroke="${secondary}" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    const BOSSES = [
+      {
+        id: "cn_boss_1", stage: 1, name: "IRON GOLEM", subtitle: "Boss Chặng 1 • Vật Liệu Cơ Khí",
+        hp: 100, qCount: 10, rewardXp: 150,
+        svg: makeMechaSvg("#f59e0b", "#fbbf24", "#ef4444"),
+        intro: "“Giáp gang và thép của ta bất khả xâm phạm! Thử sức xem!”",
+        hitQuotes: ["“Á! Phân biệt gang với thép chuẩn quá!”", "“Lớp giáp hợp kim nứt rồi!”", "“Đòn đánh quá chính xác!”"],
+        attackQuotes: ["“Nhầm tỉ lệ carbon rồi! Nhận cú đấm thép đi!”", "“Sai đặc điểm vật liệu! Mất 1 tim!”"]
+      },
+      {
+        id: "cn_boss_2", stage: 2, name: "CALIPER BOT", subtitle: "Boss Chặng 2 • Dụng Cụ Đo & Kiểm Tra",
+        hp: 90, qCount: 9, rewardXp: 160,
+        svg: makeMechaSvg("#06b6d4", "#38bdf8", "#facc15"),
+        intro: "“Sai lệch 0,02 mm cũng không thoát khỏi mắt đo của ta!”",
+        hitQuotes: ["“Đọc vạch chia chính xác tới 0,02 mm!”", "“Mỏ đo của ta bị khóa rồi!”", "“Chuẩn xác tuyệt đối!”"],
+        attackQuotes: ["“Đo sai kích thước rồi! Mất 1 tim!”", "“Nhầm cấu tạo thước cặp rồi nhé!”"]
+      },
+      {
+        id: "cn_boss_3", stage: 3, name: "SAWBLADE MECH", subtitle: "Boss Chặng 3 • Gia Công Bằng Tay",
+        hp: 110, qCount: 12, rewardXp: 180,
+        svg: makeMechaSvg("#f97316", "#fb923c", "#22d3ee"),
+        intro: "“Cưa, đục, dũa và vạch dấu — sai một bước là thua ngay!”",
+        hitQuotes: ["“Kỹ thuật đẩy cưa, dũa quá chuẩn!”", "“Góc đục 30°–35° phá vỡ giáp ta rồi!”", "“An toàn lao động điểm 10!”"],
+        attackQuotes: ["“Cẩn thận phoi bắn! Mất 1 tim!”", "“Lắp ngược răng cưa rồi nhé!”"]
+      },
+      {
+        id: "cn_boss_4", stage: 4, name: "GEAR MASTER", subtitle: "Boss Chặng 4 • Ngành Nghề & Xưởng Máy",
+        hp: 80, qCount: 8, rewardXp: 160,
+        svg: makeMechaSvg("#10b981", "#34d399", "#fbbf24"),
+        intro: "“Muốn làm Kĩ sư Cơ khí? Vượt qua thử thách xưởng máy trước đã!”",
+        hitQuotes: ["“Am hiểu nghề cơ khí lắm!”", "“Bánh răng phòng thủ vỡ tung rồi!”", "“Tư duy kỹ thuật rất bén!”"],
+        attackQuotes: ["“Nhầm nhiệm vụ nghề nghiệp rồi! Mất 1 tim!”", "“Chưa nắm chắc an toàn xưởng máy!”"]
+      },
+      {
+        id: "cn_boss_final", stage: 0, name: "TITAN FORGE OVERLORD", subtitle: "SIÊU TRÙM CUỐI • Tổng Hợp 40 Câu Đề Cương",
+        hp: 160, qCount: 16, rewardXp: 350, isFinal: true,
+        svg: makeMechaSvg("#f43f5e", "#f59e0b", "#22d3ee"),
+        intro: "“Ta là TITAN FORGE! Chỉ bậc thầy Cơ khí lớp 8 mới đánh bại được ta!”",
+        hitQuotes: ["“Grrr! Lò luyện thép của ta đang quá tải!”", "“Đòn chí mạng! Sức mạnh tri thức quá lớn!”", "“Lõi động cơ sắp sập rồi!”"],
+        attackQuotes: ["“PHẢN CÔNG TOÀN LỰC! Mất 1 tim!”", "“Chưa đủ bản lĩnh hạ Siêu Trùm đâu!”"]
+      }
+    ];
+
+    const RANKS = [
+      { min: 0, title: "Thợ Học Việc" },
+      { min: 25, title: "Kĩ Thuật Viên Trẻ" },
+      { min: 55, title: "Chuyên Gia Gia Công" },
+      { min: 80, title: "Kĩ Sư Cơ Khí" },
+      { min: 100, title: "Bậc Thầy Mecha 8" }
+    ];
+
+    // =========================================================================
+    // WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      },
+      tone(freq, dur, type = "sine", vol = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      correct(combo = 1) {
+        const base = 523.25 * Math.pow(1.04, Math.min(combo, 10));
+        this.tone(base, 0.11, "triangle", 0.14, 0);
+        this.tone(base * 1.25, 0.16, "triangle", 0.14, 0.08);
+      },
+      bossHit(isCrit = false) {
+        this.tone(isCrit ? 185 : 140, 0.14, "square", 0.12, 0);
+        this.tone(isCrit ? 760 : 580, 0.16, "triangle", 0.14, 0.07);
+        if (isCrit) this.tone(987, 0.18, "triangle", 0.13, 0.15);
+      },
+      wrong() {
+        this.tone(220, 0.16, "sawtooth", 0.09, 0);
+        this.tone(165, 0.22, "sawtooth", 0.09, 0.12);
+      },
+      powerup() {
+        this.tone(440, 0.08, "sine", 0.12, 0);
+        this.tone(660, 0.12, "sine", 0.12, 0.07);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, 0.22, "triangle", 0.14, i * 0.1));
+      }
+    };
+
+    // =========================================================================
+    // STORAGE & PROFILE STATE
+    // =========================================================================
+    const STORAGE_KEY = "mecha_forge_8_cn8_profiles_v1";
+    let allProfiles = {};
+    let currentProfileKey = null;
+    let profile = null;
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) allProfiles = JSON.parse(raw) || {};
+      } catch (e) { allProfiles = {}; }
+    }
+
+    function saveStorage() {
+      if (!currentProfileKey || !profile) return;
+      allProfiles[currentProfileKey] = profile;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allProfiles)); } catch (e) {}
+    }
+
+    function makeProfileKey(name, cls) {
+      return (name.trim().toLowerCase() + "__" + cls.trim().toLowerCase()).replace(/\s+/g, "_");
+    }
+
+    function getOrCreateProfile(name, cls) {
+      const key = makeProfileKey(name, cls);
+      if (!allProfiles[key]) {
+        allProfiles[key] = {
+          name: name.trim(),
+          cls: cls.trim().toUpperCase(),
+          xp: 0,
+          bestStreak: 0,
+          roundsPlayed: 0,
+          defeatedBosses: [],
+          essayDrafts: {},
+          progress: {}
+        };
+      } else {
+        allProfiles[key].name = name.trim();
+        allProfiles[key].cls = cls.trim().toUpperCase();
+        if (!Array.isArray(allProfiles[key].defeatedBosses)) allProfiles[key].defeatedBosses = [];
+        if (!allProfiles[key].essayDrafts) allProfiles[key].essayDrafts = {};
+      }
+      currentProfileKey = key;
+      profile = allProfiles[key];
+      saveStorage();
+      return profile;
+    }
+
+    function getQState(uid) {
+      if (!profile.progress[uid]) {
+        profile.progress[uid] = { mastered: false, streak: 0, everWrong: false, wrongActive: false };
+      }
+      return profile.progress[uid];
+    }
+
+    function recordAnswer(uid, isCorrect) {
+      const st = getQState(uid);
+      if (isCorrect) {
+        st.streak = (st.streak || 0) + 1;
+        st.wrongActive = false;
+        const needed = st.everWrong ? 2 : 1;
+        if (st.streak >= needed) st.mastered = true;
+      } else {
+        st.everWrong = true;
+        st.wrongActive = true;
+        st.streak = 0;
+        st.mastered = false;
+      }
+      saveStorage();
+    }
+
+    function getMasteryStats(uids = null) {
+      const list = uids ? uids.map(id => ITEM_MAP[id]) : ALL_ITEMS;
+      let mastered = 0, wrongActive = 0, learning = 0;
+      list.forEach(q => {
+        const st = profile && profile.progress[q.uid];
+        if (st && st.mastered) mastered++;
+        else if (st && st.wrongActive) wrongActive++;
+        else if (st && st.everWrong && st.streak > 0) learning++;
+      });
+      const total = list.length;
+      const pct = total ? Math.round((mastered / total) * 100) : 0;
+      return { mastered, wrongActive, learning, total, pct };
+    }
+
+    function getRank(pct) {
+      let r = RANKS[0].title;
+      for (const item of RANKS) { if (pct >= item.min) r = item.title; }
+      return r;
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, msg, onOk) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-msg").textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById("modal-confirm").classList.remove("hidden");
+    }
+    function closeConfirm() {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // NAVIGATION & HUB
+    // =========================================================================
+    const VIEWS = ["view-login", "view-hub", "view-game", "view-essay", "view-result"];
+    function showView(id) {
+      VIEWS.forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+      document.getElementById("app-header").classList.toggle("hidden", id === "view-login");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSavedProfiles() {
+      const keys = Object.keys(allProfiles);
+      const wrap = document.getElementById("saved-profiles-wrap");
+      const list = document.getElementById("saved-profiles-list");
+      if (!keys.length) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      list.innerHTML = "";
+      keys.forEach(k => {
+        const p = allProfiles[k];
+        const mastered = Object.values(p.progress || {}).filter(x => x.mastered).length;
+        const pct = Math.round((mastered / ALL_ITEMS.length) * 100);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition";
+        btn.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="text-amber-300">(${escapeHtml(p.cls)})</span><span class="text-emerald-400 font-bold">${pct}%</span>`;
+        btn.addEventListener("click", () => {
+          document.getElementById("input-name").value = p.name;
+          document.getElementById("input-class").value = p.cls;
+          getOrCreateProfile(p.name, p.cls);
+          enterHub();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function updateHeader() {
+      if (!profile) return;
+      const stats = getMasteryStats();
+      document.getElementById("hdr-name").textContent = profile.name;
+      document.getElementById("hdr-class").textContent = profile.cls;
+      document.getElementById("hdr-xp").textContent = profile.xp;
+      document.getElementById("hdr-mastery").textContent = stats.pct + "%";
+    }
+
+    function enterHub() {
+      stopTimers();
+      updateHeader();
+      const stats = getMasteryStats();
+      const essayStats = getMasteryStats(GAME_DATA.essays.map(e => e.uid));
+      const bossesDown = (profile.defeatedBosses || []).length;
+
+      document.getElementById("hub-student-name").textContent = profile.name + " (" + profile.cls + ")";
+      document.getElementById("hub-mastery-pct").textContent = stats.pct + "%";
+      document.getElementById("hub-mastered-count").textContent = stats.mastered;
+      document.getElementById("hub-boss-count").textContent = bossesDown;
+      document.getElementById("hub-wrong-count").textContent = stats.wrongActive;
+      document.getElementById("hub-best-streak").textContent = profile.bestStreak || 0;
+      document.getElementById("hub-total-xp").textContent = profile.xp || 0;
+      document.getElementById("hub-rank-badge").textContent = getRank(stats.pct);
+      document.getElementById("badge-wrong-mode").textContent = stats.wrongActive + " câu";
+      document.getElementById("badge-boss-mode").textContent = `${bossesDown}/5 Boss`;
+      document.getElementById("badge-essay-mode").textContent = `${essayStats.mastered}/4 câu`;
+
+      const circ = 263.89;
+      document.getElementById("hub-ring-circle").style.strokeDashoffset = circ * (1 - stats.pct / 100);
+
+      const grid = document.getElementById("stages-grid");
+      grid.innerHTML = "";
+      const colorMap = {
+        amber: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-300",
+        cyan: "from-cyan-500/20 to-blue-500/10 border-cyan-500/30 text-cyan-300",
+        orange: "from-orange-500/20 to-rose-500/10 border-orange-500/30 text-orange-300",
+        emerald: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-300",
+        indigo: "from-indigo-500/20 to-purple-500/10 border-indigo-500/30 text-indigo-300"
+      };
+
+      STAGES.forEach(st => {
+        const qs = ALL_ITEMS.filter(q => q.stage === st.id);
+        const sStats = getMasteryStats(qs.map(q => q.uid));
+        const remCount = sStats.total - sStats.mastered;
+        const stageBoss = BOSSES.find(b => b.stage === st.id);
+        const bossCleared = stageBoss && (profile.defeatedBosses || []).includes(stageBoss.id);
+
+        const card = document.createElement("div");
+        card.className = "glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3.5";
+
+        const actionBtns = st.isEssay
+          ? `<button data-open-essay="0" type="button" class="w-full py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition">Mở Xưởng Tự Luận (4 câu)</button>`
+          : `<button data-stage-rem="${st.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+               ${remCount > 0 ? `Luyện tiếp (${remCount})` : 'Ôn lại chặng ✓'}
+             </button>
+             <button data-stage-all="${st.id}" type="button" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Cả chặng</button>
+             <button data-stage-boss="${st.id}" type="button" class="py-2 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center gap-1 transition">
+               <i data-lucide="swords" class="w-3.5 h-3.5"></i><span>Boss</span>
+             </button>`;
+
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${colorMap[st.color]} border flex items-center justify-center shrink-0">
+                <i data-lucide="${st.icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${sStats.pct === 100 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+                  ${sStats.mastered}/${sStats.total} xong (${sStats.pct}%)
+                </span>
+                ${bossCleared ? `<div class="text-[11px] text-amber-300 font-bold mt-0.5">👑 Đã hạ Boss</div>` : ''}
+                ${sStats.wrongActive > 0 ? `<div class="text-[11px] text-rose-400 font-semibold mt-0.5">${sStats.wrongActive} câu hay sai</div>` : ''}
+              </div>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-white text-sm sm:text-base">${escapeHtml(st.title)}</h4>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(st.desc)}</p>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width:${sStats.pct}%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">${actionBtns}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-open-essay]").forEach(btn => {
+        btn.addEventListener("click", () => openEssayLab(0));
+      });
+      grid.querySelectorAll("[data-stage-rem]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = Number(btn.getAttribute("data-stage-rem"));
+          const st = STAGES.find(s => s.id === sid);
+          const allInStage = GAME_DATA.mcqs.filter(q => q.stage === sid);
+          const rem = allInStage.filter(q => !getQState(q.uid).mastered);
+          startGame({ mode: "stage", title: st.title, questions: shuffleArray(rem.length ? rem : allInStage), allowRetryLoop: true });
+        });
+      });
+      grid.querySelectorAll("[data-stage-all]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = Number(btn.getAttribute("data-stage-all"));
+          const st = STAGES.find(s => s.id === sid);
+          const allInStage = GAME_DATA.mcqs.filter(q => q.stage === sid);
+          startGame({ mode: "stage", title: st.title + " (Toàn bộ)", questions: shuffleArray(allInStage), allowRetryLoop: true });
+        });
+      });
+      grid.querySelectorAll("[data-stage-boss]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = Number(btn.getAttribute("data-stage-boss"));
+          const boss = BOSSES.find(b => b.stage === sid);
+          if (boss) launchBossBattle(boss);
+        });
+      });
+
+      showView("view-hub");
+    }
+
+    // =========================================================================
+    // BOSS SELECTION & LAUNCH
+    // =========================================================================
+    function openBossModal() {
+      const grid = document.getElementById("boss-list-grid");
+      grid.innerHTML = "";
+      const defeated = profile.defeatedBosses || [];
+
+      BOSSES.forEach(b => {
+        const isCleared = defeated.includes(b.id);
+        const card = document.createElement("div");
+        card.className = `rounded-2xl p-4 border flex flex-col justify-between gap-3 transition ${
+          b.isFinal
+            ? "sm:col-span-2 bg-gradient-to-r from-rose-950/70 via-orange-950/50 to-slate-900 border-rose-400/60 shadow-lg"
+            : "bg-slate-900/90 border-slate-700/80 hover:border-rose-400/50"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-16 rounded-2xl bg-slate-950/80 border border-slate-700 flex items-center justify-center shrink-0">${b.svg}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-black text-white text-base tracking-wide">${escapeHtml(b.name)}</h4>
+                ${isCleared ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold">✓ ĐÃ HẠ GỤC</span>` : ''}
+                ${b.isFinal ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold">FINAL BOSS</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-300 mt-0.5">${escapeHtml(b.subtitle)}</div>
+              <div class="flex items-center gap-3 text-[11px] font-bold mt-1.5">
+                <span class="text-rose-300">HP: ${b.hp}</span>
+                <span class="text-amber-300">${b.qCount} câu</span>
+                <span class="text-cyan-300">+${b.rewardXp} XP</span>
+              </div>
+            </div>
+          </div>
+          <button data-pick-boss="${b.id}" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+            <span>${isCleared ? "Tái Đấu Boss Này" : "Khiêu Chiến Ngay"}</span>
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-pick-boss]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const bid = btn.getAttribute("data-pick-boss");
+          const boss = BOSSES.find(b => b.id === bid);
+          document.getElementById("modal-boss").classList.add("hidden");
+          if (boss) launchBossBattle(boss);
+        });
+      });
+
+      document.getElementById("modal-boss").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function launchBossBattle(boss) {
+      let pool = [];
+      if (boss.stage === 0) {
+        pool = shuffleArray(GAME_DATA.mcqs).slice(0, boss.qCount);
+      } else {
+        const stageQs = GAME_DATA.mcqs.filter(q => q.stage === boss.stage);
+        pool = shuffleArray(stageQs);
+        // If stage has fewer questions than boss.qCount (e.g. Stage 4 has 3), supplement with random safety/material questions
+        if (pool.length < boss.qCount) {
+          const others = shuffleArray(GAME_DATA.mcqs.filter(q => q.stage !== boss.stage));
+          pool = [...pool, ...others.slice(0, boss.qCount - pool.length)];
+        } else {
+          pool = pool.slice(0, boss.qCount);
+        }
+      }
+      startGame({
+        mode: "boss",
+        title: `⚔️ Đấu Boss: ${boss.name}`,
+        questions: pool,
+        allowRetryLoop: true,
+        bossData: boss
+      });
+    }
+
+    // =========================================================================
+    // ESSAY WORKSHOP
+    // =========================================================================
+    let curEssayIdx = 0;
+    function openEssayLab(idx = 0) {
+      stopTimers();
+      curEssayIdx = idx;
+      renderEssayView();
+      showView("view-essay");
+    }
+
+    function renderEssayView() {
+      const e = GAME_DATA.essays[curEssayIdx];
+      const tabs = document.getElementById("essay-tabs");
+      tabs.innerHTML = "";
+      GAME_DATA.essays.forEach((item, i) => {
+        const done = getQState(item.uid).mastered;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          i === curEssayIdx
+            ? "bg-cyan-500 text-slate-950 border-cyan-400"
+            : done
+              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30"
+              : "bg-slate-800 text-slate-300 border-slate-700 hover:border-cyan-400"
+        }`;
+        b.textContent = `Câu ${item.num}${done ? " ✓" : ""}`;
+        b.addEventListener("click", () => { curEssayIdx = i; renderEssayView(); });
+        tabs.appendChild(b);
+      });
+
+      const isDone = getQState(e.uid).mastered;
+      document.getElementById("essay-topic-badge").textContent = `Phần II • Câu ${e.num} — ${e.topic}`;
+      document.getElementById("essay-done-badge").classList.toggle("hidden", !isDone);
+      document.getElementById("essay-question").textContent = e.question;
+      document.getElementById("essay-hint-text").textContent = e.thinkingPrompt;
+      document.getElementById("essay-hint-box").classList.add("hidden");
+      document.getElementById("essay-rubric-box").classList.add("hidden");
+
+      const rList = document.getElementById("essay-rubric-list");
+      rList.innerHTML = e.rubric.map(r => `<li>${escapeHtml(r)}</li>`).join("");
+
+      const draftEl = document.getElementById("essay-draft");
+      draftEl.value = (profile.essayDrafts && profile.essayDrafts[e.uid]) || "";
+
+      document.getElementById("btn-essay-done-text").textContent = isDone
+        ? "Đã hoàn thành câu này ✓"
+        : "Đánh dấu đã nắm vững (+30 XP)";
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // GAMEPLAY ENGINE
+    // =========================================================================
+    let game = null;
+    let timerInterval = null;
+
+    function stopTimers() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      document.getElementById("sticky-timer-bar").classList.add("hidden");
+    }
+
+    function startGame({ mode, title, questions, allowRetryLoop = true, timePerQuestion = 0, totalExamSeconds = 0, bossData = null, examEssays = [] }) {
+      stopTimers();
+      if (!questions.length) {
+        showToast("Không có câu hỏi nào trong chế độ này!");
+        return;
+      }
+      game = {
+        mode,
+        title,
+        queue: questions.map(q => ({ q, isRetry: false })),
+        idx: 0,
+        combo: 0,
+        maxCombo: 0,
+        roundXp: 0,
+        correctCount: 0,
+        totalAnswered: 0,
+        wrongQueue: [],
+        allowRetryLoop,
+        history: [],
+        locked: false,
+        powerups: { p5050: 2, hint: 3, shield: 1 },
+        shieldActive: false,
+        timePerQuestion,
+        timeLeft: timePerQuestion || totalExamSeconds,
+        totalExamSeconds,
+        examEssays,
+        boss: bossData ? {
+          data: bossData,
+          hp: bossData.hp,
+          maxHp: bossData.hp,
+          playerHearts: 5,
+          maxHearts: 5,
+          defeated: false,
+          playerLost: false
+        } : null,
+        currentShuffledOpts: []
+      };
+
+      document.getElementById("game-mode-title").textContent = title;
+      document.getElementById("powerups-bar").classList.toggle("hidden", mode === "exam");
+
+      const bossPanel = document.getElementById("boss-arena-panel");
+      if (game.boss) {
+        bossPanel.classList.remove("hidden");
+        document.getElementById("boss-player-name").textContent = `${profile.name} (${profile.cls})`;
+        document.getElementById("boss-name-label").textContent = game.boss.data.name;
+        document.getElementById("boss-avatar-box").innerHTML = game.boss.data.svg;
+        document.getElementById("boss-quote").textContent = game.boss.data.intro;
+        document.getElementById("boss-combat-log").textContent = "Trả lời đúng để tấn công Boss!";
+        updateBossHud();
+      } else {
+        bossPanel.classList.add("hidden");
+      }
+
+      showView("view-game");
+      if (totalExamSeconds > 0) startExamTimer();
+      renderCurrentQuestion();
+    }
+
+    function updateBossHud() {
+      if (!game || !game.boss) return;
+      const b = game.boss;
+      const hpPct = Math.max(0, Math.round((b.hp / b.maxHp) * 100));
+      document.getElementById("boss-hp-text").textContent = `${Math.max(0, b.hp)}/${b.maxHp} HP`;
+      document.getElementById("boss-hp-bar").style.width = hpPct + "%";
+      document.getElementById("boss-hearts-label").textContent = `${b.playerHearts}/${b.maxHearts} Tim`;
+      let h = "";
+      for (let i = 0; i < b.maxHearts; i++) {
+        h += i < b.playerHearts ? `<span class="text-rose-500">❤️</span>` : `<span class="opacity-25 grayscale">🖤</span>`;
+      }
+      document.getElementById("boss-player-hearts").innerHTML = h;
+    }
+
+    function startExamTimer() {
+      const bar = document.getElementById("sticky-timer-bar");
+      const val = document.getElementById("sticky-timer-val");
+      document.getElementById("sticky-timer-label").textContent = "Thời gian Thi Thử còn lại";
+      bar.classList.remove("hidden");
+      const upd = () => {
+        const m = Math.floor(game.timeLeft / 60);
+        const s = game.timeLeft % 60;
+        val.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      };
+      upd();
+      timerInterval = setInterval(() => {
+        game.timeLeft--;
+        upd();
+        if (game.timeLeft <= 0) {
+          stopTimers();
+          showToast("Hết giờ làm bài Thi Thử!");
+          finishGame();
+        }
+      }, 1000);
+    }
+
+    function startQuestionTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      const bar = document.getElementById("sticky-timer-bar");
+      const val = document.getElementById("sticky-timer-val");
+      if (!game.timePerQuestion) return;
+      document.getElementById("sticky-timer-label").textContent = "Đếm ngược tốc độ câu này";
+      bar.classList.remove("hidden");
+      game.timeLeft = game.timePerQuestion;
+      val.textContent = game.timeLeft + "s";
+      timerInterval = setInterval(() => {
+        game.timeLeft--;
+        val.textContent = game.timeLeft + "s";
+        if (game.timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          if (!game.locked) evaluateMcq(null, true);
+        }
+      }, 1000);
+    }
+
+    function updateGameHud() {
+      document.getElementById("game-q-counter").textContent = `Câu ${game.idx + 1} / ${game.queue.length}`;
+      const pct = Math.round((game.idx / game.queue.length) * 100);
+      document.getElementById("game-progress-bar").style.width = pct + "%";
+      document.getElementById("game-combo-text").textContent = game.shieldActive ? `Combo ${game.combo} 🛡️` : `Combo ${game.combo}`;
+      document.getElementById("game-round-xp").textContent = `+${game.roundXp} XP`;
+
+      document.getElementById("pu-5050-cnt").textContent = game.powerups.p5050;
+      document.getElementById("pu-hint-cnt").textContent = game.powerups.hint;
+      document.getElementById("pu-shield-cnt").textContent = game.powerups.shield;
+
+      document.getElementById("pu-5050").disabled = game.locked || game.powerups.p5050 <= 0;
+      document.getElementById("pu-hint").disabled = game.locked || game.powerups.hint <= 0 || !document.getElementById("hint-box").classList.contains("hidden");
+      document.getElementById("pu-shield").disabled = game.locked || game.shieldActive || game.powerups.shield <= 0;
+    }
+
+    function renderCurrentQuestion() {
+      const entry = game.queue[game.idx];
+      const q = entry.q;
+      game.locked = false;
+      updateGameHud();
+
+      const st = getQState(q.uid);
+      const mTag = document.getElementById("q-mastery-tag");
+      if (st.mastered) {
+        mTag.textContent = "Đã hoàn thành ✓";
+        mTag.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      } else if (st.everWrong && st.streak === 1) {
+        mTag.textContent = "Đúng thêm 1 lần để chốt!";
+        mTag.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      } else if (st.wrongActive) {
+        mTag.textContent = "Câu hay sai — tập trung!";
+        mTag.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40";
+      } else {
+        mTag.textContent = "Câu mới";
+        mTag.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
+      }
+
+      document.getElementById("q-origin-badge").textContent = `Phần I (Trắc nghiệm) • Câu ${q.num}`;
+      document.getElementById("q-retry-badge").classList.toggle("hidden", !entry.isRetry);
+      document.getElementById("hint-box").classList.add("hidden");
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("question-card").classList.remove("anim-shake");
+      document.getElementById("q-text").textContent = q.question;
+
+      const shuffled = shuffleArray(q.options);
+      game.currentShuffledOpts = shuffled;
+      const displayLabels = ["A", "B", "C", "D"];
+      const mcqWrap = document.getElementById("mcq-options-wrap");
+      mcqWrap.innerHTML = "";
+
+      shuffled.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.optIndex = String(i);
+        btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-slate-900/85 border border-slate-700/90 flex items-start gap-3 focus:outline-none";
+        btn.innerHTML = `
+          <span class="opt-letter w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-extrabold text-xs flex items-center justify-center shrink-0">${displayLabels[i]}</span>
+          <span class="text-sm sm:text-[15px] text-slate-100 leading-snug font-medium pt-0.5 flex-1">${escapeHtml(opt.text)}</span>
+        `;
+        btn.addEventListener("click", () => evaluateMcq(i, false));
+        mcqWrap.appendChild(btn);
+      });
+
+      if (game.timePerQuestion > 0) startQuestionTimer();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyBossCombat(isCorrect) {
+      const b = game.boss;
+      if (!b) return;
+      const avatarBox = document.getElementById("boss-avatar-box");
+      const combatLog = document.getElementById("boss-combat-log");
+      const quoteEl = document.getElementById("boss-quote");
+      avatarBox.classList.remove("anim-boss-hit");
+      void avatarBox.offsetWidth;
+
+      if (isCorrect) {
+        const isCrit = game.combo >= 3;
+        const dmg = isCrit ? 20 : 14;
+        b.hp = Math.max(0, b.hp - dmg);
+        avatarBox.classList.add("anim-boss-hit");
+        combatLog.className = "text-xs font-black text-emerald-300 min-h-[18px]";
+        combatLog.textContent = isCrit ? `⚡ CHÍ MẠNG! Gây -${dmg} HP cho Boss!` : `⚔️ Tấn công trúng đích! -${dmg} HP!`;
+        const hq = b.data.hitQuotes;
+        quoteEl.textContent = b.hp === 0 ? "“KHÔNGGGG! Ngươi đã đánh bại ta hoàn toàn!”" : hq[Math.floor(Math.random() * hq.length)];
+        SoundFX.bossHit(isCrit);
+
+        if (b.hp <= 0) {
+          b.defeated = true;
+          if (!profile.defeatedBosses.includes(b.data.id)) profile.defeatedBosses.push(b.data.id);
+          profile.xp += b.data.rewardXp;
+          game.roundXp += b.data.rewardXp;
+        }
+      } else {
+        if (game.shieldActive) {
+          combatLog.className = "text-xs font-extrabold text-cyan-300 min-h-[18px]";
+          combatLog.textContent = "🛡️ Khiên Bảo Vệ đã đỡ trọn đòn phản công của Boss!";
+        } else {
+          b.playerHearts = Math.max(0, b.playerHearts - 1);
+          combatLog.className = "text-xs font-black text-rose-400 min-h-[18px]";
+          combatLog.textContent = "💥 Boss phản đòn! Bạn mất 1 Tim ❤️!";
+          const aq = b.data.attackQuotes;
+          quoteEl.textContent = aq[Math.floor(Math.random() * aq.length)];
+          if (b.playerHearts <= 0) b.playerLost = true;
+        }
+      }
+      updateBossHud();
+    }
+
+    function evaluateMcq(chosenIdx, timedOut) {
+      if (game.locked) return;
+      game.locked = true;
+      if (game.timePerQuestion > 0 && timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+      const entry = game.queue[game.idx];
+      const q = entry.q;
+      const opts = game.currentShuffledOpts;
+      const correctIdx = opts.findIndex(o => o.key === q.ans);
+      const isCorrect = !timedOut && chosenIdx === correctIdx;
+
+      const btns = document.querySelectorAll("#mcq-options-wrap .option-btn");
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correctIdx) {
+          btn.classList.add("border-emerald-400", "bg-emerald-500/20", "ring-2", "ring-emerald-400/40");
+          btn.querySelector(".opt-letter").className = "opt-letter w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0";
+        } else if (i === chosenIdx && !isCorrect) {
+          btn.classList.add("border-rose-400", "bg-rose-500/20", "ring-2", "ring-rose-400/40");
+          btn.querySelector(".opt-letter").className = "opt-letter w-7 h-7 rounded-lg bg-rose-500 text-white font-black text-xs flex items-center justify-center shrink-0";
+        } else {
+          btn.classList.add("opacity-50");
+        }
+      });
+
+      game.totalAnswered++;
+      recordAnswer(q.uid, isCorrect);
+
+      let earnedXp = 0;
+      let shieldUsed = false;
+
+      if (isCorrect) {
+        game.correctCount++;
+        game.combo++;
+        if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+        if (game.combo > (profile.bestStreak || 0)) profile.bestStreak = game.combo;
+        const mult = game.combo >= 10 ? 3 : game.combo >= 5 ? 2 : 1;
+        earnedXp = 15 * mult;
+        game.roundXp += earnedXp;
+        profile.xp = (profile.xp || 0) + earnedXp;
+
+        if (game.mode !== "exam" && game.combo > 0 && game.combo % 5 === 0) {
+          game.powerups.p5050++;
+          showToast(`🔥 Combo ${game.combo}! Tặng thêm +1 lượt 50/50!`);
+        }
+        if (game.boss) applyBossCombat(true);
+        else SoundFX.correct(game.combo);
+      } else {
+        if (game.boss) applyBossCombat(false);
+        if (game.shieldActive) {
+          game.shieldActive = false;
+          shieldUsed = true;
+          showToast("🛡️ Khiên Bảo Vệ đã giữ nguyên Combo và đỡ đòn!");
+        } else {
+          game.combo = 0;
+        }
+        if (game.allowRetryLoop && !game.wrongQueue.some(x => x.uid === q.uid)) {
+          game.wrongQueue.push(q);
+        }
+        document.getElementById("question-card").classList.add("anim-shake");
+        SoundFX.wrong();
+      }
+
+      saveStorage();
+      updateHeader();
+      updateGameHud();
+
+      const chosenText = timedOut ? "(Hết giờ)" : opts[chosenIdx].text;
+      const correctText = opts[correctIdx].text;
+      game.history.push({ q, isCorrect, chosenSummary: chosenText, correctSummary: correctText });
+
+      const fb = document.getElementById("feedback-box");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbXp = document.getElementById("feedback-xp");
+      const fbDesc = document.getElementById("feedback-desc");
+      const fbRequeue = document.getElementById("feedback-requeue-note");
+
+      fb.classList.remove("hidden", "bg-emerald-500/15", "border-emerald-400/40", "bg-rose-500/15", "border-rose-400/40", "border");
+      if (isCorrect) {
+        fb.classList.add("bg-emerald-500/15", "border", "border-emerald-400/40");
+        fbTitle.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i><span class="text-emerald-300">Chính xác tuyệt đối!</span>`;
+        fbXp.textContent = `+${earnedXp} XP`;
+        fbXp.className = "text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200";
+        fbRequeue.classList.add("hidden");
+      } else {
+        fb.classList.add("bg-rose-500/15", "border", "border-rose-400/40");
+        fbTitle.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i><span class="text-rose-300">${shieldUsed ? "Chưa đúng (Khiên đã đỡ đòn!)" : "Chưa chính xác — Xem lại kiến thức nhé!"}</span>`;
+        fbXp.textContent = "+0 XP";
+        fbXp.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200";
+        fbRequeue.classList.toggle("hidden", !game.allowRetryLoop);
+      }
+      fbDesc.textContent = `Đáp án đúng: ${correctText}. ${q.hint}`;
+
+      const bossEnded = game.boss && (game.boss.defeated || game.boss.playerLost);
+      const isLast = bossEnded || game.idx >= game.queue.length - 1;
+      document.getElementById("btn-next-label").textContent = bossEnded
+        ? (game.boss.defeated ? "🏆 Kết Liễu Boss — Xem Chiến Tích" : "💔 Xem Kết Quả Trận Đấu")
+        : (isLast ? "Xem kết quả lượt chơi" : "Câu tiếp theo");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function nextQuestion() {
+      if (!game || !game.locked) return;
+      if (game.boss && (game.boss.defeated || game.boss.playerLost)) { finishGame(); return; }
+      if (game.idx < game.queue.length - 1) {
+        game.idx++;
+        renderCurrentQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      stopTimers();
+      profile.roundsPlayed = (profile.roundsPlayed || 0) + 1;
+      saveStorage();
+      updateHeader();
+
+      const stats = getMasteryStats();
+      const acc = game.totalAnswered ? Math.round((game.correctCount / game.totalAnswered) * 100) : 0;
+      const rematchBtn = document.getElementById("btn-res-rematch-boss");
+      rematchBtn.classList.add("hidden");
+      const examEssayBox = document.getElementById("res-exam-essays");
+      examEssayBox.classList.add("hidden");
+
+      if (game.mode === "boss" && game.boss) {
+        rematchBtn.classList.remove("hidden");
+        if (game.boss.defeated) {
+          document.getElementById("res-title").textContent = `🏆 HẠ GỤC ${game.boss.data.name}!`;
+          document.getElementById("res-subtitle").textContent = `Chiến thắng rực rỡ! Bạn nhận thưởng +${game.boss.data.rewardXp} XP và mở khóa Huy Hiệu Diệt Boss.`;
+        } else if (game.boss.playerLost) {
+          document.getElementById("res-title").textContent = `💔 ${game.boss.data.name} Phản Công Thành Công!`;
+          document.getElementById("res-subtitle").textContent = `Boss còn ${game.boss.hp}/${game.boss.maxHp} HP. Gỡ điểm câu sai rồi tái đấu phục thù ngay!`;
+        } else {
+          document.getElementById("res-title").textContent = `⚔️ Hết Lượt — ${game.boss.data.name} Còn ${game.boss.hp} HP!`;
+          document.getElementById("res-subtitle").textContent = "Tăng chuỗi Combo để tung đòn chí mạng và hạ gục Boss ở lần tái đấu!";
+        }
+        document.getElementById("res-stat1-label").textContent = "Chính xác";
+        document.getElementById("res-stat1-val").textContent = acc + "%";
+      } else if (game.mode === "exam") {
+        const score10 = Math.round((game.correctCount / Math.max(1, game.queue.length)) * 1000) / 100;
+        document.getElementById("res-title").textContent = `Điểm Trắc Nghiệm: ${score10.toFixed(2)} / 10`;
+        document.getElementById("res-subtitle").textContent = "Xem thêm 2 câu Tự luận đi kèm đề thi thử bên dưới để tự kiểm tra trình bày!";
+        document.getElementById("res-stat1-label").textContent = "Điểm TN (thang 10)";
+        document.getElementById("res-stat1-val").textContent = score10.toFixed(2);
+
+        if (game.examEssays && game.examEssays.length) {
+          examEssayBox.classList.remove("hidden");
+          const elList = document.getElementById("res-exam-essays-list");
+          elList.innerHTML = game.examEssays.map((e, idx) => `
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2">
+              <div class="font-bold text-white text-sm">Câu tự luận ${idx + 1} (${escapeHtml(e.topic)}): ${escapeHtml(e.question)}</div>
+              <details class="text-xs text-slate-300">
+                <summary class="cursor-pointer font-bold text-emerald-300 hover:text-emerald-200">Bấm để mở đáp án chuẩn đối chiếu</summary>
+                <ul class="mt-2 space-y-1.5 list-disc pl-5 leading-relaxed">${e.rubric.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
+              </details>
+            </div>
+          `).join("");
+        }
+      } else {
+        document.getElementById("res-title").textContent = stats.pct === 100
+          ? "🎉 CHÚC MỪNG HOÀN THÀNH 100% ĐỀ CƯƠNG!"
+          : acc >= 85 ? "Phong Độ Đỉnh Cao!" : "Hoàn Thành Lượt Chơi!";
+        document.getElementById("res-subtitle").textContent = game.wrongQueue.length > 0
+          ? `Bạn còn ${game.wrongQueue.length} câu sai trong lượt này — bấm Gỡ Điểm ngay để xử lý dứt điểm!`
+          : `Tuyệt vời! Không sai câu nào trong lượt này (+${game.roundXp} XP).`;
+        document.getElementById("res-stat1-label").textContent = "Độ chính xác";
+        document.getElementById("res-stat1-val").textContent = acc + "%";
+      }
+
+      document.getElementById("res-stat2-val").textContent = `${game.correctCount}/${game.totalAnswered}`;
+      document.getElementById("res-stat3-val").textContent = String(game.maxCombo);
+      document.getElementById("res-stat4-val").textContent = `${stats.pct}%`;
+
+      const retryBtn = document.getElementById("btn-res-retry-wrong");
+      if (game.wrongQueue.length > 0) {
+        retryBtn.classList.remove("hidden");
+        document.getElementById("btn-res-retry-text").textContent = `Gỡ Điểm ${game.wrongQueue.length} Câu Sai Ngay`;
+      } else {
+        retryBtn.classList.add("hidden");
+      }
+
+      const reviewList = document.getElementById("res-review-list");
+      document.getElementById("res-review-count").textContent = `${game.history.length} câu đã làm`;
+      reviewList.innerHTML = "";
+      game.history.forEach((h, i) => {
+        const div = document.createElement("div");
+        div.className = `p-3 rounded-2xl border text-xs sm:text-sm ${h.isCorrect ? "bg-emerald-500/10 border-emerald-500/30" : "bg-rose-500/10 border-rose-500/30"}`;
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-bold text-white">${i + 1}. [Câu ${h.q.num}] ${escapeHtml(h.q.question)}</div>
+            <span class="shrink-0 font-extrabold ${h.isCorrect ? "text-emerald-400" : "text-rose-400"}">${h.isCorrect ? "ĐÚNG" : "SAI"}</span>
+          </div>
+          ${!h.isCorrect ? `<div class="mt-1 text-xs text-slate-300">Bạn chọn: <span class="text-rose-300">${escapeHtml(h.chosenSummary)}</span> • Đáp án: <span class="text-emerald-300 font-semibold">${escapeHtml(h.correctSummary)}</span></div>` : ""}
+        `;
+        reviewList.appendChild(div);
+      });
+
+      showView("view-result");
+      const celebrate = (game.boss && game.boss.defeated) || (!game.boss && (acc >= 80 || stats.pct === 100));
+      if (celebrate) {
+        SoundFX.victory();
+        if (typeof confetti === "function") {
+          confetti({ particleCount: stats.pct === 100 || (game.boss && game.boss.defeated) ? 140 : 70, spread: 75, origin: { y: 0.6 } });
+        }
+      }
+    }
+
+    // =========================================================================
+    // MODALS: MATRIX & CERTIFICATE
+    // =========================================================================
+    function openMatrixModal() {
+      const body = document.getElementById("matrix-body");
+      body.innerHTML = "";
+
+      STAGES.forEach(st => {
+        const qs = ALL_ITEMS.filter(q => q.stage === st.id);
+        const sec = document.createElement("div");
+        sec.className = "space-y-2";
+        sec.innerHTML = `<div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">${escapeHtml(st.title)}</div>`;
+        const wrap = document.createElement("div");
+        wrap.className = "grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5";
+        qs.forEach(q => {
+          const qsState = getQState(q.uid);
+          let cls = "bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400";
+          if (qsState.mastered) cls = "bg-emerald-500/25 text-emerald-200 border-emerald-400/60";
+          else if (qsState.wrongActive) cls = "bg-rose-500/25 text-rose-200 border-rose-400/60";
+          else if (qsState.everWrong && qsState.streak > 0) cls = "bg-amber-500/25 text-amber-200 border-amber-400/60";
+
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `h-9 rounded-lg border text-xs font-bold transition ${cls}`;
+          b.textContent = q.type === "mcq" ? String(q.num) : `TL${q.num}`;
+          b.title = q.question;
+          b.addEventListener("click", () => {
+            document.getElementById("modal-matrix").classList.add("hidden");
+            if (q.type === "essay") {
+              openEssayLab(q.num - 1);
+            } else {
+              startGame({ mode: "single", title: `Ôn Nhanh: Câu ${q.num}`, questions: [q], allowRetryLoop: true });
+            }
+          });
+          wrap.appendChild(b);
+        });
+        sec.appendChild(wrap);
+        body.appendChild(sec);
+      });
+
+      document.getElementById("modal-matrix").classList.remove("hidden");
+    }
+
+    function openCertModal() {
+      const stats = getMasteryStats();
+      const bossesDown = (profile.defeatedBosses || []).length;
+      document.getElementById("cert-student-name").textContent = profile.name;
+      document.getElementById("cert-student-class").textContent = "Lớp " + profile.cls;
+      document.getElementById("cert-mastery").textContent = `${stats.mastered}/44 (${stats.pct}%)`;
+      document.getElementById("cert-bosses").textContent = `${bossesDown}/5`;
+      document.getElementById("cert-xp").textContent = String(profile.xp || 0);
+      document.getElementById("cert-rank").textContent = getRank(stats.pct);
+      document.getElementById("cert-status-title").textContent = stats.pct === 100
+        ? "HOÀN THÀNH 100% ĐỀ CƯƠNG"
+        : "TIẾN ĐỘ CHINH PHỤC ĐỀ CƯƠNG";
+      document.getElementById("cert-note").textContent = stats.pct === 100
+        ? "Chúc mừng! Bạn đã chinh phục trọn vẹn 40 câu Trắc nghiệm và 4 câu Tự luận Công nghệ 8 Học kỳ 1."
+        : `Còn ${44 - stats.mastered} mục nữa để hoàn thành 100% đề cương!`;
+      document.getElementById("cert-date").textContent = `Ngày ghi nhận: ${new Date().toLocaleDateString("vi-VN")}`;
+      document.getElementById("modal-cert").classList.remove("hidden");
+      if (stats.pct === 100 && typeof confetti === "function") {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.55 } });
+      }
+    }
+
+    // =========================================================================
+    // QUICK MODE LAUNCHERS
+    // =========================================================================
+    function launchFull40() {
+      startGame({
+        mode: "full",
+        title: "📚 Chế Độ Full Trắc Nghiệm (40 Câu)",
+        questions: shuffleArray(GAME_DATA.mcqs),
+        allowRetryLoop: true
+      });
+    }
+
+    function launchAutoMastery() {
+      const wrongs = GAME_DATA.mcqs.filter(q => getQState(q.uid).wrongActive);
+      const learning = GAME_DATA.mcqs.filter(q => { const s = getQState(q.uid); return !s.mastered && !s.wrongActive && s.everWrong; });
+      const unseen = GAME_DATA.mcqs.filter(q => { const s = getQState(q.uid); return !s.mastered && !s.wrongActive && !s.everWrong; });
+      let pool = [...shuffleArray(wrongs), ...shuffleArray(learning), ...shuffleArray(unseen)];
+      if (!pool.length) {
+        showToast("Bạn đã hoàn thành hết 40 câu Trắc nghiệm! Bắt đầu lượt ôn tổng hợp.");
+        pool = shuffleArray(GAME_DATA.mcqs);
+      }
+      startGame({
+        mode: "auto",
+        title: "Chinh Phục 100% (Tự động chọn câu còn lại)",
+        questions: pool.slice(0, 15),
+        allowRetryLoop: true
+      });
+    }
+
+    function launchWrongDrill() {
+      const wrongs = GAME_DATA.mcqs.filter(q => getQState(q.uid).wrongActive);
+      if (!wrongs.length) {
+        showToast("Tuyệt vời! Hiện tại bạn không còn câu sai nào tồn đọng.");
+        return;
+      }
+      startGame({
+        mode: "wrong",
+        title: "Diệt Câu Sai (Xử Lý Dứt Điểm)",
+        questions: shuffleArray(wrongs),
+        allowRetryLoop: true
+      });
+    }
+
+    function launchMockExam() {
+      const mcqs = shuffleArray(GAME_DATA.mcqs).slice(0, 20);
+      const essays = shuffleArray(GAME_DATA.essays).slice(0, 2);
+      startGame({
+        mode: "exam",
+        title: "Thi Thử Cuối Kỳ 1 (20 TN + 2 Tự Luận)",
+        questions: mcqs,
+        allowRetryLoop: false,
+        totalExamSeconds: 15 * 60,
+        examEssays: essays
+      });
+    }
+
+    // =========================================================================
+    // INIT & LISTENERS
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStorage();
+      renderSavedProfiles();
+      if (window.lucide) lucide.createIcons();
+
+      document.getElementById("login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("input-name").value.trim();
+        const cls = document.getElementById("input-class").value.trim();
+        const err = document.getElementById("login-error");
+        if (name.length < 2 || cls.length < 1) {
+          err.textContent = "Vui lòng nhập đầy đủ Họ và tên và Lớp để lưu tiến độ.";
+          err.classList.remove("hidden");
+          return;
+        }
+        err.classList.add("hidden");
+        SoundFX.init();
+        getOrCreateProfile(name, cls);
+        enterHub();
+      });
+
+      document.getElementById("btn-logo-home").addEventListener("click", () => {
+        if (!document.getElementById("view-game").classList.contains("hidden")) {
+          openConfirm("Rời lượt chơi hiện tại?", "Tiến độ các câu bạn đã trả lời vẫn được lưu tự động.", () => enterHub());
+        } else {
+          enterHub();
+        }
+      });
+
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        SoundFX.muted = !SoundFX.muted;
+        const btn = document.getElementById("btn-sound-toggle");
+        btn.innerHTML = `<i data-lucide="${SoundFX.muted ? "volume-x" : "volume-2"}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+        showToast(SoundFX.muted ? "Đã tắt âm thanh" : "Đã bật âm thanh");
+      });
+
+      document.getElementById("btn-switch-user").addEventListener("click", () => {
+        stopTimers();
+        renderSavedProfiles();
+        showView("view-login");
+      });
+
+      // Quick modes
+      document.getElementById("mode-boss-raid").addEventListener("click", openBossModal);
+      document.getElementById("mode-full-40").addEventListener("click", launchFull40);
+      document.getElementById("mode-essay-lab").addEventListener("click", () => openEssayLab(0));
+      document.getElementById("mode-auto-mastery").addEventListener("click", launchAutoMastery);
+      document.getElementById("mode-wrong-drill").addEventListener("click", launchWrongDrill);
+      document.getElementById("mode-mock-exam").addEventListener("click", launchMockExam);
+
+      // Modals
+      document.getElementById("btn-close-boss").addEventListener("click", () => document.getElementById("modal-boss").classList.add("hidden"));
+      document.getElementById("btn-open-matrix").addEventListener("click", openMatrixModal);
+      document.getElementById("btn-open-cert").addEventListener("click", openCertModal);
+      document.getElementById("btn-close-matrix").addEventListener("click", () => document.getElementById("modal-matrix").classList.add("hidden"));
+      document.getElementById("btn-close-cert").addEventListener("click", () => document.getElementById("modal-cert").classList.add("hidden"));
+      document.getElementById("btn-print-cert").addEventListener("click", () => window.print());
+
+      document.getElementById("btn-reset-progress").addEventListener("click", () => {
+        openConfirm("Đặt lại toàn bộ tiến độ?", `Tất cả tiến độ 44 mục, Boss đã hạ và XP của ${profile.name} (${profile.cls}) sẽ về 0.`, () => {
+          profile.xp = 0;
+          profile.bestStreak = 0;
+          profile.roundsPlayed = 0;
+          profile.defeatedBosses = [];
+          profile.essayDrafts = {};
+          profile.progress = {};
+          saveStorage();
+          enterHub();
+          showToast("Đã đặt lại tiến độ về 0%");
+        });
+      });
+
+      document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirm);
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      // Gameplay controls
+      document.getElementById("btn-exit-game").addEventListener("click", () => {
+        openConfirm("Quay về Bảng Điều Khiển?", "Các câu bạn đã làm trong lượt này đã được lưu vào tiến độ.", () => enterHub());
+      });
+      document.getElementById("btn-next-q").addEventListener("click", nextQuestion);
+
+      document.getElementById("pu-5050").addEventListener("click", () => {
+        if (!game || game.locked || game.powerups.p5050 <= 0) return;
+        const q = game.queue[game.idx].q;
+        const wrongIdxs = game.currentShuffledOpts.map((o, i) => ({ o, i })).filter(x => x.o.key !== q.ans).map(x => x.i);
+        const toHide = shuffleArray(wrongIdxs).slice(0, 2);
+        const btns = document.querySelectorAll("#mcq-options-wrap .option-btn");
+        toHide.forEach(i => { btns[i].disabled = true; btns[i].classList.add("opacity-20", "pointer-events-none"); });
+        game.powerups.p5050--;
+        SoundFX.powerup();
+        updateGameHud();
+        document.getElementById("pu-5050").disabled = true;
+      });
+
+      document.getElementById("pu-hint").addEventListener("click", () => {
+        if (!game || game.locked || game.powerups.hint <= 0) return;
+        document.getElementById("hint-text").textContent = game.queue[game.idx].q.hint;
+        document.getElementById("hint-box").classList.remove("hidden");
+        game.powerups.hint--;
+        SoundFX.powerup();
+        updateGameHud();
+      });
+
+      document.getElementById("pu-shield").addEventListener("click", () => {
+        if (!game || game.locked || game.shieldActive || game.powerups.shield <= 0) return;
+        game.shieldActive = true;
+        game.powerups.shield--;
+        SoundFX.powerup();
+        showToast("🛡️ Đã bật Khiên Bảo Vệ!");
+        updateGameHud();
+      });
+
+      // Essay Workshop listeners
+      document.getElementById("btn-exit-essay").addEventListener("click", enterHub);
+      document.getElementById("btn-essay-hint").addEventListener("click", () => {
+        document.getElementById("essay-hint-box").classList.toggle("hidden");
+        SoundFX.powerup();
+      });
+      document.getElementById("btn-essay-reveal").addEventListener("click", () => {
+        document.getElementById("essay-rubric-box").classList.toggle("hidden");
+      });
+      document.getElementById("essay-draft").addEventListener("input", (ev) => {
+        const e = GAME_DATA.essays[curEssayIdx];
+        if (!profile.essayDrafts) profile.essayDrafts = {};
+        profile.essayDrafts[e.uid] = ev.target.value;
+        saveStorage();
+      });
+      document.getElementById("btn-essay-mark-done").addEventListener("click", () => {
+        const e = GAME_DATA.essays[curEssayIdx];
+        const st = getQState(e.uid);
+        if (!st.mastered) {
+          st.mastered = true;
+          profile.xp = (profile.xp || 0) + 30;
+          saveStorage();
+          updateHeader();
+          SoundFX.correct(3);
+          showToast(`✓ Đã đánh dấu hoàn thành Tự luận Câu ${e.num} (+30 XP)!`);
+          renderEssayView();
+        } else {
+          showToast("Bạn đã hoàn thành câu tự luận này rồi!");
+        }
+      });
+      document.getElementById("btn-essay-next").addEventListener("click", () => {
+        curEssayIdx = (curEssayIdx + 1) % GAME_DATA.essays.length;
+        renderEssayView();
+      });
+
+      // Result listeners
+      document.getElementById("btn-res-retry-wrong").addEventListener("click", () => {
+        if (!game || !game.wrongQueue.length) return;
+        const retryQs = shuffleArray(game.wrongQueue);
+        startGame({ mode: "retry", title: "🔄 Vòng Gỡ Điểm Câu Sai", questions: retryQs, allowRetryLoop: true });
+        game.queue.forEach(item => { item.isRetry = true; });
+        renderCurrentQuestion();
+      });
+      document.getElementById("btn-res-rematch-boss").addEventListener("click", () => {
+        if (game && game.boss) launchBossBattle(game.boss.data);
+      });
+      document.getElementById("btn-res-continue").addEventListener("click", launchAutoMastery);
+      document.getElementById("btn-res-hub").addEventListener("click", enterHub);
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (document.getElementById("view-game").classList.contains("hidden") || !game) return;
+        if (game.locked) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextQuestion(); }
+          return;
+        }
+        const map = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+        const k = e.key.toLowerCase();
+        if (k in map) {
+          const btn = document.querySelectorAll("#mcq-options-wrap .option-btn")[map[k]];
+          if (btn && !btn.disabled) evaluateMcq(map[k], false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
